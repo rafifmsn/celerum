@@ -437,7 +437,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
     }
     const toggleBtn = target.closest<HTMLElement>('[data-toggle-source]')
     if (toggleBtn?.dataset.toggleSource) {
-      const src = data?.sources.find((s) => s.id === toggleBtn.dataset.toggleSource)
+      const src = data?.sources.find((s) => String(s.id) === toggleBtn.dataset.toggleSource)
       if (!src) return
       clearNotice()
       try {
@@ -456,13 +456,13 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
     }
     const editBtn = target.closest<HTMLElement>('[data-edit-source]')
     if (editBtn?.dataset.editSource) {
-      const src = data?.sources.find((s) => s.id === editBtn.dataset.editSource)
+      const src = data?.sources.find((s) => String(s.id) === editBtn.dataset.editSource)
       if (src) openEditModal(src)
       return
     }
     const delBtn = target.closest<HTMLElement>('[data-delete-source]')
     if (delBtn?.dataset.deleteSource) {
-      const src = data?.sources.find((s) => s.id === delBtn.dataset.deleteSource)
+      const src = data?.sources.find((s) => String(s.id) === delBtn.dataset.deleteSource)
       if (src) {
         deleteTarget = src
         const copy = el('src-delete-copy')
