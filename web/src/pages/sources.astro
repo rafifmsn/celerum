@@ -110,7 +110,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
       <div class="grid grid-cols-2 gap-3">
         <div>
           <label for="src-form-category" class="block text-[12px] text-muted-foreground mb-1.5">Category</label>
-          <Input id="src-form-category" placeholder="Tech / Finance" />
+          <Input id="src-form-category" placeholder="e.g. Crypto, Macro, General" required />
         </div>
         <div>
           <label class="block text-[12px] text-muted-foreground mb-1.5">Authority Tier</label>
@@ -337,7 +337,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
     ;(el('src-form-id') as HTMLInputElement).value = ''
     ;(el('src-form-name') as HTMLInputElement).value = ''
     ;(el('src-form-url') as HTMLInputElement).value = ''
-    ;(el('src-form-category') as HTMLInputElement).value = 'General'
+    ;(el('src-form-category') as HTMLInputElement).value = ''
     if (tierSelectRoot) setSelectValue(tierSelectRoot, '2', false)
     ;(el('src-form-enabled') as HTMLInputElement).checked = true
     editDialog?.showModal()
@@ -401,12 +401,12 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
     const id = (el('src-form-id') as HTMLInputElement).value
     const name = (el('src-form-name') as HTMLInputElement).value.trim()
     const url = (el('src-form-url') as HTMLInputElement).value.trim()
-    const category = (el('src-form-category') as HTMLInputElement).value.trim() || 'General'
+    const category = (el('src-form-category') as HTMLInputElement).value.trim()
     const tier = Number(tierSelectRoot?.dataset.value || '2')
     const enabled = (el('src-form-enabled') as HTMLInputElement).checked
 
-    if (!name || !url) {
-      showNotice('err', 'Name and Feed URL are required.')
+    if (!name || !url || !category) {
+      showNotice('err', 'Name, Feed URL, and Category are required.')
       return
     }
     const submitBtn = el('src-form-submit') as HTMLButtonElement | null

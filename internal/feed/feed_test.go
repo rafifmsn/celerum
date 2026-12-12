@@ -75,7 +75,7 @@ func TestParseRSS(t *testing.T) {
 	if articles[0].ImageURL != "https://cdn.example.com/btc.jpg" {
 		t.Errorf("media:content image mismatch: %q", articles[0].ImageURL)
 	}
-	if articles[0].Category != "Markets" {
+	if articles[0].Category != "General" {
 		t.Errorf("category mismatch: %q", articles[0].Category)
 	}
 	if articles[0].FeedName != "CoinDesk" {

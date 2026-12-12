@@ -511,8 +511,9 @@ func (s *Store) CreateSource(src SourceRecord) (SourceRecord, error) {
 	if strings.TrimSpace(src.Name) == "" {
 		src.Name = src.URL
 	}
-	if strings.TrimSpace(src.Category) == "" {
-		src.Category = "General"
+	src.Category = strings.TrimSpace(src.Category)
+	if src.Category == "" {
+		return SourceRecord{}, fmt.Errorf("source category is required")
 	}
 	if src.Tier <= 0 {
 		src.Tier = 1
@@ -546,8 +547,9 @@ func (s *Store) UpdateSource(src SourceRecord) (SourceRecord, error) {
 	if strings.TrimSpace(src.Name) == "" {
 		src.Name = src.URL
 	}
-	if strings.TrimSpace(src.Category) == "" {
-		src.Category = "General"
+	src.Category = strings.TrimSpace(src.Category)
+	if src.Category == "" {
+		return SourceRecord{}, fmt.Errorf("source category is required")
 	}
 	if src.Tier <= 0 {
 		src.Tier = 1
@@ -1276,7 +1278,7 @@ func (s *Store) countArticles(whereSQL string, args []any) (int, error) {
 }
 
 func (s *Store) queryArticleFacets() (categories []string, sources []string) {
-	catRows, err := s.db.Query(`SELECT DISTINCT category FROM articles WHERE category != '' ORDER BY category ASC;`)
+	catRows, err := s.db.Query(`SELECT DISTINCT category FROM sources WHERE TRIM(category) != '' ORDER BY category ASC;`)
 	if err == nil {
 		defer catRows.Close()
 		for catRows.Next() {
@@ -1287,7 +1289,7 @@ func (s *Store) queryArticleFacets() (categories []string, sources []string) {
 		}
 	}
 
-	srcRows, err := s.db.Query(`SELECT DISTINCT feed_name FROM articles WHERE feed_name != '' ORDER BY feed_name ASC;`)
+	srcRows, err := s.db.Query(`SELECT DISTINCT name FROM sources WHERE TRIM(name) != '' ORDER BY name ASC;`)
 	if err == nil {
 		defer srcRows.Close()
 		for srcRows.Next() {

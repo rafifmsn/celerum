@@ -523,15 +523,9 @@ func extractAtomImage(entry atomEntry) string {
 	return extractImageFromHTML(entry.Summary, entry.Content)
 }
 
-func resolveCategory(feedCfg config.FeedConfig, itemCats []string) string {
+func resolveCategory(feedCfg config.FeedConfig) string {
 	if cat := strings.TrimSpace(feedCfg.Category); cat != "" {
 		return cat
-	}
-	for _, c := range itemCats {
-		c = sanitizeHTMLText(c)
-		if c != "" {
-			return c
-		}
 	}
 	return "General"
 }
@@ -581,7 +575,7 @@ func (ing *Ingester) Parse(data []byte, feedCfg config.FeedConfig) ([]model.Arti
 				FeedURL:     feedCfg.URL,
 				FeedName:    feedName,
 				FeedTier:    feedCfg.Tier,
-				Category:    resolveCategory(feedCfg, item.Categories),
+				Category:    resolveCategory(feedCfg),
 				Title:       title,
 				Description: desc,
 				URL:         link,
@@ -619,15 +613,6 @@ func (ing *Ingester) Parse(data []byte, feedCfg config.FeedConfig) ([]model.Arti
 				desc = ""
 			}
 
-			var cats []string
-			for _, c := range entry.Categories {
-				if c.Label != "" {
-					cats = append(cats, c.Label)
-				} else if c.Term != "" {
-					cats = append(cats, c.Term)
-				}
-			}
-
 			pubTime := parseDate(entry.Published, entry.Updated)
 			artID := computeID(link, title)
 
@@ -636,7 +621,7 @@ func (ing *Ingester) Parse(data []byte, feedCfg config.FeedConfig) ([]model.Arti
 				FeedURL:     feedCfg.URL,
 				FeedName:    feedName,
 				FeedTier:    feedCfg.Tier,
-				Category:    resolveCategory(feedCfg, cats),
+				Category:    resolveCategory(feedCfg),
 				Title:       title,
 				Description: desc,
 				URL:         link,
