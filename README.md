@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  A self-hosted news intelligence engine in a single Go binary. Instead of paying for vector embeddings or drowning in raw RSS feeds, <code>celerum</code> deduplicates high-volume RSS/Atom streams into ranked breaking-event clusters using deterministic shingling and BM25 cosine similarity, then serves them over a live dashboard, Telegram/webhooks, and MCP.
+  A self-hosted news intelligence engine in a single Go binary. Instead of paying for vector embeddings or drowning in raw RSS feeds, <code>celerum</code> groups high-volume RSS/Atom streams into ranked breaking clusters with shingling and BM25 cosine similarity, served over a live dashboard, webhooks, and MCP.
 </p>
 
 <p align="center">
@@ -75,9 +75,9 @@ Open `http://localhost:8080` to configure sources, scrapers, LLM settings, and d
 
 ## Documentation
 
-- [CLI, Deployment, and MCP Usage](docs/usage.md): Full CLI command table, Docker Compose setup, SQLite seeding rules, and MCP transport configuration.
-- [Architecture](docs/architecture.md): End-to-end pipeline diagram, clustering and velocity-scoring math, SQLite schema, and REST/SSE/MCP endpoints.
-- [Benchmarks](docs/benchmarks.md): Micro-benchmark results (`4.21 ms` for 100 items, `80.16%` pair pruning) and reproduction commands.
+- [CLI, Deployment, and MCP](docs/usage.md): CLI commands, Docker Compose, SQLite seeding, and MCP setup.
+- [Architecture](docs/architecture.md): Pipeline diagram, clustering/scoring math, SQLite schema, and APIs.
+- [Benchmarks](docs/benchmarks.md): Micro-benchmarks (`4.21 ms` / 100 items, `80.16%` pruned) and commands.
 - [Limitations](docs/limitations.md): Scraper trade-offs, config precedence, and operational boundaries.
 
 ## Development
