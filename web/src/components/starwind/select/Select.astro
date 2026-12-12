@@ -5,7 +5,7 @@ import { tv } from 'tailwind-variants'
 interface Props extends HTMLAttributes<'select'> {}
 
 const selectVariants = tv({
-  base: 'h-9 rounded-lg border border-input bg-background pl-3 pr-8 text-[13px] text-foreground transition-colors focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/40 disabled:opacity-50 cursor-pointer',
+  base: 'h-9 rounded-lg border border-input bg-background pl-3 pr-8 text-[13px] text-foreground transition-colors focus:outline-none focus:border-outline focus:ring-0 disabled:opacity-50 cursor-pointer',
 })
 
 const { class: className, ...rest } = Astro.props

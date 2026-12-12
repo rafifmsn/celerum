@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/instrument-sans'
 import '@/styles/starwind.css'
+import '@/styles/app.css'
 import Icon from '@/components/Icon.astro'
 import type { RemixIconName } from '@/lib/icons'
 
@@ -66,7 +67,7 @@ const isSettings = activePath === '/settings'
                         'transition-colors flex items-center justify-center',
                         'w-9 h-9 rounded-lg md:w-auto md:h-8 md:px-3.5 md:rounded-lg md:gap-1.5 text-[13px] font-medium',
                         isActive
-                          ? 'bg-primary text-primary-foreground font-semibold'
+                          ? 'bg-foreground text-background font-semibold'
                           : 'bg-secondary/60 md:bg-transparent text-muted-foreground hover:text-accent-foreground hover:bg-accent/60',
                       ]}
                     >
@@ -88,7 +89,7 @@ const isSettings = activePath === '/settings'
                 id="global-search"
                 type="search"
                 placeholder={searchPlaceholder}
-                class="w-full h-9 bg-background border border-input rounded-lg pl-8 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary/40"
+                class="w-full h-9 bg-background border border-input rounded-lg pl-8 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-outline focus:ring-0"
               />
             </div>
 
@@ -100,7 +101,7 @@ const isSettings = activePath === '/settings'
               class:list={[
                 'w-9 h-9 rounded-lg border flex items-center justify-center transition-colors shrink-0',
                 isDispatch
-                  ? 'bg-primary text-primary-foreground border-primary'
+                  ? 'bg-foreground text-background border-foreground'
                   : 'bg-background border-border text-muted-foreground hover:text-accent-foreground hover:bg-accent/60',
               ]}
             >
@@ -115,7 +116,7 @@ const isSettings = activePath === '/settings'
               class:list={[
                 'w-9 h-9 rounded-lg border flex items-center justify-center transition-colors shrink-0',
                 isSettings
-                  ? 'bg-primary text-primary-foreground border-primary'
+                  ? 'bg-foreground text-background border-foreground'
                   : 'bg-background border-border text-muted-foreground hover:text-accent-foreground hover:bg-accent/60',
               ]}
             >

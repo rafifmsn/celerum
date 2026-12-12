@@ -16,9 +16,9 @@ export type BadgeTone =
 
 const BADGE_CLASSES: Record<BadgeTone, string> = {
   default: 'bg-secondary text-secondary-foreground border-border',
-  primary: 'bg-primary text-primary-foreground border-primary font-semibold',
+  primary: 'bg-foreground text-background border-foreground font-semibold',
   muted: 'bg-muted text-muted-foreground border-border',
-  tier1: 'bg-primary text-primary-foreground border-primary font-semibold',
+  tier1: 'bg-foreground text-background border-foreground font-semibold',
   tier2: 'bg-secondary text-secondary-foreground border-border',
   tier3: 'bg-muted text-muted-foreground border-border',
   breaking: 'bg-warning/15 text-warning border-warning/35 font-semibold',
@@ -45,9 +45,9 @@ export function tierBadgeTone(tier: number): BadgeTone {
 
 export function switchHtml(checked: boolean, attrs: string, label: string): string {
   return `<button type="button" role="switch" aria-checked="${checked}" aria-label="${escapeHtml(label)}" ${attrs} class="relative inline-flex h-5 w-9 shrink-0 items-center rounded-full border transition-colors cursor-pointer ${
-    checked ? 'bg-primary border-primary' : 'bg-secondary border-border'
+    checked ? 'bg-foreground border-foreground' : 'bg-secondary border-border'
   }"><span class="pointer-events-none block h-3.5 w-3.5 rounded-full transition-transform ${
-    checked ? 'translate-x-[18px] bg-primary-foreground' : 'translate-x-[2px] bg-muted-foreground'
+    checked ? 'translate-x-[18px] bg-background' : 'translate-x-[2px] bg-muted-foreground'
   }"></span></button>`
 }
 

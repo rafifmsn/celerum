@@ -66,7 +66,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
           <span id="src-tier-share" class="tabular-nums text-foreground">0% / 0% / 0%</span>
         </div>
         <div class="h-2.5 w-full rounded-full bg-background border border-border overflow-hidden flex">
-          <div id="src-bar-t1" class="bg-primary h-full transition-all" style="width: 0%"></div>
+          <div id="src-bar-t1" class="bg-foreground h-full transition-all" style="width: 0%"></div>
           <div id="src-bar-t2" class="bg-muted-foreground h-full transition-all" style="width: 0%"></div>
           <div id="src-bar-t3" class="bg-secondary h-full transition-all" style="width: 0%"></div>
         </div>
@@ -120,7 +120,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
       </div>
       <div class="flex items-center justify-between pt-1">
         <span class="text-[13px] text-foreground">Enabled for adaptive polling</span>
-        <input id="src-form-enabled" type="checkbox" checked class="h-4 w-4 rounded border-input bg-background text-primary focus:ring-primary/40" />
+        <input id="src-form-enabled" type="checkbox" checked class="h-4 w-4 rounded border-input bg-background text-foreground focus:ring-0" />
       </div>
       <div class="flex justify-end gap-2 pt-3 border-t border-border">
         <Button type="button" variant="ghost" data-dialog-close>Cancel</Button>

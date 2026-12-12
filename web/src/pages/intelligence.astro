@@ -84,7 +84,7 @@ import Select from '@/components/starwind/select/Select.astro'
             data-filter="${opt.id}"
             class="px-3.5 py-1.5 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
               active
-                ? 'bg-primary text-primary-foreground font-semibold'
+                ? 'bg-foreground text-background font-semibold'
                 : 'bg-background border border-border text-muted-foreground hover:text-foreground'
             }"
           >
@@ -268,7 +268,7 @@ import Select from '@/components/starwind/select/Select.astro'
               data-tier-filter="${item.id}"
               class="px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                 active
-                  ? 'bg-primary text-primary-foreground border-primary'
+                  ? 'bg-foreground text-background border-foreground'
                   : 'bg-background border-border text-muted-foreground hover:text-foreground'
               }"
             >
