@@ -1,0 +1,503 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro'
+import Icon from '@/components/Icon.astro'
+import Card from '@/components/starwind/card/Card.astro'
+import Button from '@/components/starwind/button/Button.astro'
+import Badge from '@/components/starwind/badge/Badge.astro'
+import Input from '@/components/starwind/input/Input.astro'
+import StarwindSelect from '@/components/starwind/select/StarwindSelect.astro'
+import SelectTrigger from '@/components/starwind/select/SelectTrigger.astro'
+import SelectValue from '@/components/starwind/select/SelectValue.astro'
+import SelectContent from '@/components/starwind/select/SelectContent.astro'
+import Dialog from '@/components/starwind/dialog/Dialog.astro'
+---
+
+<DashboardLayout title="Sources" activePath="/sources">
+  <div class="flex flex-col gap-5">
+    <Card class="p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-[20px] font-semibold text-foreground">Feed Sources &amp; Polling Health</h1>
+        <p class="text-[12px] text-muted-foreground mt-0.5">
+          Adaptive ETag/Last-Modified scheduling
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <input id="src-yaml-file" type="file" accept=".yaml,.yml,text/yaml" class="hidden" />
+        <Button id="src-import-btn" variant="outline">
+          <Icon name="upload" class="w-3.5 h-3.5" />
+          Import YAML
+        </Button>
+        <Button id="src-export-btn" variant="outline">
+          <Icon name="download" class="w-3.5 h-3.5" />
+          Export YAML
+        </Button>
+        <Button id="src-add-btn" variant="default">
+          <Icon name="add" class="w-3.5 h-3.5" />
+          Add Source
+        </Button>
+      </div>
+    </Card>
+
+    <div id="src-notice" class="hidden"></div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <Card class="p-4 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between text-[12px] text-muted-foreground">
+          <span>Source Tiers</span>
+          <span id="src-total-count" class="tabular-nums">0 total</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="px-2.5 py-2 rounded-xl bg-background border border-border flex items-center justify-between">
+            <Badge variant="primary">T1</Badge>
+            <span id="src-t1-count" class="text-[15px] font-semibold text-foreground tabular-nums">0</span>
+          </div>
+          <div class="px-2.5 py-2 rounded-xl bg-background border border-border flex items-center justify-between">
+            <Badge variant="default">T2</Badge>
+            <span id="src-t2-count" class="text-[15px] font-semibold text-foreground tabular-nums">0</span>
+          </div>
+          <div class="px-2.5 py-2 rounded-xl bg-background border border-border flex items-center justify-between">
+            <Badge variant="muted">T3+</Badge>
+            <span id="src-t3-count" class="text-[15px] font-semibold text-foreground tabular-nums">0</span>
+          </div>
+        </div>
+      </Card>
+
+      <Card class="p-4 flex flex-col justify-between gap-3">
+        <div class="flex items-center justify-between text-[12px] text-muted-foreground">
+          <span>Tier Share</span>
+          <span id="src-tier-share" class="tabular-nums text-foreground">0% / 0% / 0%</span>
+        </div>
+        <div class="h-2.5 w-full rounded-full bg-background border border-border overflow-hidden flex">
+          <div id="src-bar-t1" class="bg-foreground h-full transition-all" style="width: 0%"></div>
+          <div id="src-bar-t2" class="bg-muted-foreground h-full transition-all" style="width: 0%"></div>
+          <div id="src-bar-t3" class="bg-secondary h-full transition-all" style="width: 0%"></div>
+        </div>
+      </Card>
+
+      <Card class="p-4 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between text-[12px] text-muted-foreground">
+          <span>Cache Ratio</span>
+          <span id="src-cache-pct" class="tabular-nums">0%</span>
+        </div>
+        <div class="flex items-baseline justify-between gap-2">
+          <span id="src-cache-ratio" class="text-[22px] font-semibold text-foreground tabular-nums">0/0</span>
+          <span class="text-[11px] text-muted-foreground tabular-nums">304 cached / polled</span>
+        </div>
+      </Card>
+    </div>
+
+    <Card id="src-table-card" class="overflow-x-auto">
+      <div class="p-8 text-center text-[13px] text-muted-foreground">Loading sources...</div>
+    </Card>
+  </div>
+
+  <Dialog
+    id="src-edit-dialog"
+    title="Add RSS/Atom Source"
+    subtitle="Changes persist directly to SQLite and trigger hot feed reload."
+  >
+    <form id="src-form" class="space-y-4">
+      <input type="hidden" id="src-form-id" />
+      <div>
+        <label for="src-form-name" class="block text-[12px] text-muted-foreground mb-1.5">Publisher Name</label>
+        <Input id="src-form-name" placeholder="e.g. Reuters World" required />
+      </div>
+      <div>
+        <label for="src-form-url" class="block text-[12px] text-muted-foreground mb-1.5">Feed URL</label>
+        <Input id="src-form-url" placeholder="https://example.com/rss.xml" required />
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="src-form-category" class="block text-[12px] text-muted-foreground mb-1.5">Category</label>
+          <Input id="src-form-category" placeholder="e.g. Crypto, Macro, General" required />
+        </div>
+        <div>
+          <label class="block text-[12px] text-muted-foreground mb-1.5">Authority Tier</label>
+          <StarwindSelect id="src-form-tier" name="tier" defaultValue="2" class="w-full">
+            <SelectTrigger size="sm" aria-label="Authority Tier">
+              <SelectValue placeholder="Tier 2 (2.0x)" />
+            </SelectTrigger>
+            <SelectContent size="sm" />
+          </StarwindSelect>
+        </div>
+      </div>
+      <div class="flex items-center justify-between pt-1">
+        <span class="text-[13px] text-foreground">Enabled for adaptive polling</span>
+        <input id="src-form-enabled" type="checkbox" checked class="h-4 w-4 rounded border-input bg-background text-foreground focus:ring-0" />
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-border">
+        <Button type="button" variant="ghost" data-dialog-close>Cancel</Button>
+        <Button id="src-form-submit" type="submit" variant="default">Create Source</Button>
+      </div>
+    </form>
+  </Dialog>
+
+  <Dialog
+    id="src-delete-dialog"
+    title="Delete Feed Source"
+    subtitle="Are you sure you want to remove this source from SQLite?"
+  >
+    <p id="src-delete-copy" class="text-[13px] text-muted-foreground mb-5"></p>
+    <div class="flex justify-end gap-2">
+      <Button type="button" variant="ghost" data-dialog-close>Cancel</Button>
+      <Button id="src-delete-confirm" type="button" variant="error">Delete Source</Button>
+    </div>
+  </Dialog>
+</DashboardLayout>
+
+<script>
+  import {
+    createSource,
+    deleteSource,
+    exportConfigYaml,
+    fetchSources,
+    importConfigYaml,
+    updateSource,
+  } from '@/lib/api'
+  import { iconSvg } from '@/lib/icons'
+  import { subscribeTelemetryStream } from '@/lib/sse'
+  import { initStarwindSelects, setSelectOptions, setSelectValue } from '@/lib/starwind-select'
+  import { badgeHtml, noticeHtml, switchHtml, tierBadgeTone } from '@/lib/ui'
+  import { escapeHtml, formatRelativeTime, getSearchQuery, onGlobalSearch, tierLabel } from '@/lib/utils'
+  import type { SourceRecord, SourcesResponse } from '@/types/api'
+
+  let data: SourcesResponse | null = null
+  let searchQuery = getSearchQuery()
+  let loading = true
+  let modalMode: 'add' | 'edit' = 'add'
+  let deleteTarget: SourceRecord | null = null
+
+  const el = (id: string) => document.getElementById(id)
+  const editDialog = el('src-edit-dialog') as HTMLDialogElement | null
+  const deleteDialog = el('src-delete-dialog') as HTMLDialogElement | null
+
+  initStarwindSelects()
+  const tierSelectRoot = el('src-form-tier')
+  if (tierSelectRoot) {
+    setSelectOptions(
+      tierSelectRoot,
+      [
+        { value: '1', label: 'Tier 1 (3.0x)' },
+        { value: '2', label: 'Tier 2 (2.0x)' },
+        { value: '3', label: 'Tier 3+ (1.0x)' },
+      ],
+      '2',
+    )
+  }
+
+  function showNotice(kind: 'ok' | 'err', text: string) {
+    const box = el('src-notice')
+    if (!box) return
+    box.className = ''
+    box.innerHTML = noticeHtml(kind, text)
+  }
+
+  function clearNotice() {
+    const box = el('src-notice')
+    if (!box) return
+    box.className = 'hidden'
+    box.innerHTML = ''
+  }
+
+  function render() {
+    const cachedCount = data?.etag_cached_count ?? 0
+    const freshCount = data?.updated_200_count ?? 0
+    const totalPolled = cachedCount + freshCount
+    const cacheRatioPct = totalPolled > 0 ? Math.round((cachedCount / totalPolled) * 100) : 0
+    const t1Count = data?.tier1_count ?? 0
+    const t2Count = data?.tier2_count ?? 0
+    const t3Count = data?.tier3_count ?? 0
+    const totalSources = Math.max(1, t1Count + t2Count + t3Count)
+    const t1Pct = Math.round((t1Count / totalSources) * 100)
+    const t2Pct = Math.round((t2Count / totalSources) * 100)
+    const t3Pct = t1Count + t2Count + t3Count > 0 ? Math.max(0, 100 - t1Pct - t2Pct) : 0
+
+    const setText = (id: string, text: string) => {
+      const node = el(id)
+      if (node) node.textContent = text
+    }
+
+    setText('src-total-count', `${data?.total_count ?? 0} total`)
+    setText('src-t1-count', String(t1Count))
+    setText('src-t2-count', String(t2Count))
+    setText('src-t3-count', String(t3Count))
+    setText('src-tier-share', `${t1Pct}% / ${t2Pct}% / ${t3Pct}%`)
+    setText('src-cache-pct', `${cacheRatioPct}%`)
+    setText('src-cache-ratio', `${cachedCount}/${totalPolled}`)
+
+    const b1 = el('src-bar-t1')
+    const b2 = el('src-bar-t2')
+    const b3 = el('src-bar-t3')
+    if (b1) b1.style.width = `${t1Pct}%`
+    if (b2) b2.style.width = `${t2Pct}%`
+    if (b3) b3.style.width = `${t3Pct}%`
+
+    const card = el('src-table-card')
+    if (!card) return
+    if (loading && !data) {
+      card.innerHTML = '<div class="p-8 text-center text-[13px] text-muted-foreground">Loading sources...</div>'
+      return
+    }
+    if ((data?.sources ?? []).length === 0) {
+      card.innerHTML =
+        '<div class="p-8 text-center text-[13px] text-muted-foreground">No feed sources configured yet. Click &ldquo;Add Source&rdquo; or import a YAML file.</div>'
+      return
+    }
+
+    const rows = (data?.sources ?? [])
+      .map((src) => {
+        const statusBadge = src.last_error
+          ? `ERR: ${src.last_error}`
+          : src.last_status === 304
+            ? `304 Cached (${src.consecutive_304}x)`
+            : src.last_status > 0
+              ? `HTTP ${src.last_status}`
+              : 'Pending'
+        const latency = src.last_latency_ms > 0 ? ` · ${src.last_latency_ms}ms` : ''
+        return `
+          <tr class="hover:bg-secondary/40 transition-colors">
+            <td class="py-3.5 px-5 font-medium text-foreground">${escapeHtml(src.name)}</td>
+            <td class="py-3.5 px-4 text-muted-foreground max-w-[260px] truncate" title="${escapeHtml(src.url)}">
+              ${escapeHtml(src.url)}
+            </td>
+            <td class="py-3.5 px-4">${badgeHtml(src.category || 'General')}</td>
+            <td class="py-3.5 px-4">${badgeHtml(tierLabel(src.tier), tierBadgeTone(src.tier))}</td>
+            <td class="py-3.5 px-4 tabular-nums">
+              <div class="flex flex-col gap-0.5">
+                <span class="${src.last_error ? 'text-error' : 'text-foreground/90'} text-[12px] truncate max-w-[220px]" title="${escapeHtml(src.last_error || statusBadge)}">
+                  ${escapeHtml(statusBadge + latency)}
+                </span>
+                <span class="text-[11px] text-muted-foreground">
+                  Next: ${escapeHtml(formatRelativeTime(src.next_poll_at))}${src.etag ? ' · ETag' : ''}
+                </span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4">
+              ${switchHtml(src.enabled, `data-toggle-source="${escapeHtml(src.id)}"`, `Toggle ${src.name}`)}
+            </td>
+            <td class="py-3.5 px-5 text-right">
+              <div class="inline-flex items-center gap-1">
+                <button
+                  type="button"
+                  data-edit-source="${escapeHtml(src.id)}"
+                  aria-label="Edit ${escapeHtml(src.name)}"
+                  class="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/70 inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  ${iconSvg('edit', 'w-3.5 h-3.5')}
+                </button>
+                <button
+                  type="button"
+                  data-delete-source="${escapeHtml(src.id)}"
+                  aria-label="Delete ${escapeHtml(src.name)}"
+                  class="h-8 w-8 rounded-lg text-error/80 hover:text-error hover:bg-error/10 inline-flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  ${iconSvg('delete', 'w-3.5 h-3.5')}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `
+      })
+      .join('')
+
+    card.innerHTML = `
+      <table class="w-full text-left border-collapse min-w-[820px]">
+        <thead>
+          <tr class="border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground">
+            <th class="py-3.5 px-5 font-medium">Name</th>
+            <th class="py-3.5 px-4 font-medium">Feed URL</th>
+            <th class="py-3.5 px-4 font-medium">Category</th>
+            <th class="py-3.5 px-4 font-medium">Tier</th>
+            <th class="py-3.5 px-4 font-medium">Poll Status</th>
+            <th class="py-3.5 px-4 font-medium">Enabled</th>
+            <th class="py-3.5 px-5 font-medium text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border text-[13px]">${rows}</tbody>
+      </table>
+    `
+  }
+
+  async function load() {
+    try {
+      data = await fetchSources(searchQuery)
+    } finally {
+      loading = false
+      render()
+    }
+  }
+
+  function openAddModal() {
+    modalMode = 'add'
+    const titleEl = editDialog?.querySelector('[data-dialog-title]')
+    if (titleEl) titleEl.textContent = 'Add RSS/Atom Source'
+    const submitEl = el('src-form-submit')
+    if (submitEl) submitEl.textContent = 'Create Source'
+    ;(el('src-form-id') as HTMLInputElement).value = ''
+    ;(el('src-form-name') as HTMLInputElement).value = ''
+    ;(el('src-form-url') as HTMLInputElement).value = ''
+    ;(el('src-form-category') as HTMLInputElement).value = ''
+    if (tierSelectRoot) setSelectValue(tierSelectRoot, '2', false)
+    ;(el('src-form-enabled') as HTMLInputElement).checked = true
+    editDialog?.showModal()
+  }
+
+  function openEditModal(src: SourceRecord) {
+    modalMode = 'edit'
+    const titleEl = editDialog?.querySelector('[data-dialog-title]')
+    if (titleEl) titleEl.textContent = 'Edit RSS/Atom Source'
+    const submitEl = el('src-form-submit')
+    if (submitEl) submitEl.textContent = 'Save Changes'
+    ;(el('src-form-id') as HTMLInputElement).value = src.id
+    ;(el('src-form-name') as HTMLInputElement).value = src.name
+    ;(el('src-form-url') as HTMLInputElement).value = src.url
+    ;(el('src-form-category') as HTMLInputElement).value = src.category || 'General'
+    if (tierSelectRoot) setSelectValue(tierSelectRoot, String(src.tier || 2), false)
+    ;(el('src-form-enabled') as HTMLInputElement).checked = src.enabled
+    editDialog?.showModal()
+  }
+
+  el('src-add-btn')?.addEventListener('click', openAddModal)
+
+  el('src-import-btn')?.addEventListener('click', () => {
+    ;(el('src-yaml-file') as HTMLInputElement | null)?.click()
+  })
+
+  el('src-yaml-file')?.addEventListener('change', async (e) => {
+    const input = e.target as HTMLInputElement
+    const file = input.files?.[0]
+    input.value = ''
+    if (!file) return
+    clearNotice()
+    try {
+      const text = await file.text()
+      const res = await importConfigYaml(text)
+      showNotice('ok', `Imported YAML config (${res.sources} feed sources synced)`)
+      await load()
+    } catch (err) {
+      showNotice('err', err instanceof Error ? err.message : 'Import failed')
+    }
+  })
+
+  el('src-export-btn')?.addEventListener('click', async () => {
+    clearNotice()
+    try {
+      const yaml = await exportConfigYaml()
+      const blob = new Blob([yaml], { type: 'application/x-yaml' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'celerum.yaml'
+      a.click()
+      URL.revokeObjectURL(url)
+    } catch (err) {
+      showNotice('err', err instanceof Error ? err.message : 'Export failed')
+    }
+  })
+
+  el('src-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault()
+    const id = (el('src-form-id') as HTMLInputElement).value
+    const name = (el('src-form-name') as HTMLInputElement).value.trim()
+    const url = (el('src-form-url') as HTMLInputElement).value.trim()
+    const category = (el('src-form-category') as HTMLInputElement).value.trim()
+    const tier = Number(tierSelectRoot?.dataset.value || '2')
+    const enabled = (el('src-form-enabled') as HTMLInputElement).checked
+
+    if (!name || !url || !category) {
+      showNotice('err', 'Name, Feed URL, and Category are required.')
+      return
+    }
+    const submitBtn = el('src-form-submit') as HTMLButtonElement | null
+    if (submitBtn) submitBtn.disabled = true
+    clearNotice()
+    try {
+      if (modalMode === 'add') {
+        await createSource({ name, url, category, tier, enabled })
+        showNotice('ok', `Added feed "${name}"`)
+      } else {
+        await updateSource(id, { name, url, category, tier, enabled })
+        showNotice('ok', `Updated feed "${name}"`)
+      }
+      editDialog?.close()
+      await load()
+    } catch (err) {
+      showNotice('err', err instanceof Error ? err.message : 'Save failed')
+    } finally {
+      if (submitBtn) submitBtn.disabled = false
+    }
+  })
+
+  el('src-delete-confirm')?.addEventListener('click', async () => {
+    if (!deleteTarget) return
+    const btn = el('src-delete-confirm') as HTMLButtonElement | null
+    if (btn) btn.disabled = true
+    clearNotice()
+    try {
+      await deleteSource(deleteTarget.id)
+      showNotice('ok', `Deleted feed "${deleteTarget.name}"`)
+      deleteTarget = null
+      deleteDialog?.close()
+      await load()
+    } catch (err) {
+      showNotice('err', err instanceof Error ? err.message : 'Delete failed')
+    } finally {
+      if (btn) btn.disabled = false
+    }
+  })
+
+  document.addEventListener('click', async (e) => {
+    const target = e.target as HTMLElement
+    const closeBtn = target.closest('[data-dialog-close]')
+    if (closeBtn) {
+      closeBtn.closest('dialog')?.close()
+      return
+    }
+    const toggleBtn = target.closest<HTMLElement>('[data-toggle-source]')
+    if (toggleBtn?.dataset.toggleSource) {
+      const src = data?.sources.find((s) => String(s.id) === toggleBtn.dataset.toggleSource)
+      if (!src) return
+      clearNotice()
+      try {
+        await updateSource(src.id, {
+          name: src.name,
+          url: src.url,
+          category: src.category,
+          tier: src.tier,
+          enabled: !src.enabled,
+        })
+        await load()
+      } catch (err) {
+        showNotice('err', err instanceof Error ? err.message : 'Toggle failed')
+      }
+      return
+    }
+    const editBtn = target.closest<HTMLElement>('[data-edit-source]')
+    if (editBtn?.dataset.editSource) {
+      const src = data?.sources.find((s) => String(s.id) === editBtn.dataset.editSource)
+      if (src) openEditModal(src)
+      return
+    }
+    const delBtn = target.closest<HTMLElement>('[data-delete-source]')
+    if (delBtn?.dataset.deleteSource) {
+      const src = data?.sources.find((s) => String(s.id) === delBtn.dataset.deleteSource)
+      if (src) {
+        deleteTarget = src
+        const copy = el('src-delete-copy')
+        if (copy) {
+          copy.innerHTML = `Feed <span class="text-foreground font-medium">${escapeHtml(src.name)}</span> (${escapeHtml(src.url)}) will stop being polled immediately.`
+        }
+        deleteDialog?.showModal()
+      }
+    }
+  })
+
+  onGlobalSearch((q) => {
+    searchQuery = q
+    void load()
+  })
+
+  void load()
+  subscribeTelemetryStream(() => void load())
+</script>

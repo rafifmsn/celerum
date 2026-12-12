@@ -511,8 +511,9 @@ func (s *Store) CreateSource(src SourceRecord) (SourceRecord, error) {
 	if strings.TrimSpace(src.Name) == "" {
 		src.Name = src.URL
 	}
-	if strings.TrimSpace(src.Category) == "" {
-		src.Category = "General"
+	src.Category = strings.TrimSpace(src.Category)
+	if src.Category == "" {
+		return SourceRecord{}, fmt.Errorf("source category is required")
 	}
 	if src.Tier <= 0 {
 		src.Tier = 1
@@ -546,8 +547,9 @@ func (s *Store) UpdateSource(src SourceRecord) (SourceRecord, error) {
 	if strings.TrimSpace(src.Name) == "" {
 		src.Name = src.URL
 	}
-	if strings.TrimSpace(src.Category) == "" {
-		src.Category = "General"
+	src.Category = strings.TrimSpace(src.Category)
+	if src.Category == "" {
+		return SourceRecord{}, fmt.Errorf("source category is required")
 	}
 	if src.Tier <= 0 {
 		src.Tier = 1
@@ -556,6 +558,9 @@ func (s *Store) UpdateSource(src SourceRecord) (SourceRecord, error) {
 	if src.Enabled {
 		enabledInt = 1
 	}
+
+	var oldURL string
+	_ = s.db.QueryRow(`SELECT url FROM sources WHERE id = ?;`, src.ID).Scan(&oldURL)
 
 	res, err := s.db.Exec(`
 		UPDATE sources SET name = ?, url = ?, category = ?, tier = ?, enabled = ? WHERE id = ?;
@@ -567,11 +572,16 @@ func (s *Store) UpdateSource(src SourceRecord) (SourceRecord, error) {
 	if affected == 0 {
 		return SourceRecord{}, sql.ErrNoRows
 	}
+	if oldURL != "" {
+		_, _ = s.db.Exec(`
+			UPDATE articles SET feed_url = ?, feed_name = ?, feed_tier = ?, category = ? WHERE feed_url = ?;
+		`, src.URL, src.Name, src.Tier, src.Category, oldURL)
+	}
 	_ = s.bumpConfigRevision(s.db)
 	return src, nil
 }
 
-// DeleteSource removes a source and its cached ETag state.
+// DeleteSource removes a source, its cached ETag state, and its ingested articles.
 func (s *Store) DeleteSource(id int64) error {
 	var feedURL string
 	err := s.db.QueryRow(`SELECT url FROM sources WHERE id = ?;`, id).Scan(&feedURL)
@@ -582,6 +592,7 @@ func (s *Store) DeleteSource(id int64) error {
 		return fmt.Errorf("deleting source %d: %w", id, err)
 	}
 	_, _ = s.db.Exec(`DELETE FROM feed_state WHERE feed_url = ?;`, feedURL)
+	_, _ = s.db.Exec(`DELETE FROM articles WHERE feed_url = ?;`, feedURL)
 	_ = s.bumpConfigRevision(s.db)
 	return nil
 }
@@ -1267,7 +1278,7 @@ func (s *Store) countArticles(whereSQL string, args []any) (int, error) {
 }
 
 func (s *Store) queryArticleFacets() (categories []string, sources []string) {
-	catRows, err := s.db.Query(`SELECT DISTINCT category FROM articles WHERE category != '' ORDER BY category ASC;`)
+	catRows, err := s.db.Query(`SELECT DISTINCT category FROM sources WHERE TRIM(category) != '' ORDER BY category ASC;`)
 	if err == nil {
 		defer catRows.Close()
 		for catRows.Next() {
@@ -1278,7 +1289,7 @@ func (s *Store) queryArticleFacets() (categories []string, sources []string) {
 		}
 	}
 
-	srcRows, err := s.db.Query(`SELECT DISTINCT feed_name FROM articles WHERE feed_name != '' ORDER BY feed_name ASC;`)
+	srcRows, err := s.db.Query(`SELECT DISTINCT name FROM sources WHERE TRIM(name) != '' ORDER BY name ASC;`)
 	if err == nil {
 		defer srcRows.Close()
 		for srcRows.Next() {

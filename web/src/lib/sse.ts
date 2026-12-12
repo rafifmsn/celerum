@@ -1,30 +1,31 @@
-import { useEffect, useState } from 'react'
-
 export type StreamStatus = 'connecting' | 'live' | 'reconnecting'
 
 const STREAM_EVENTS = ['poll_complete', 'cluster_updated', 'dispatch_updated'] as const
 
-export function useTelemetryStream(onUpdate: () => void): StreamStatus {
-  const [status, setStatus] = useState<StreamStatus>('connecting')
+export function subscribeTelemetryStream(
+  onUpdate: () => void,
+  onStatus?: (status: StreamStatus) => void,
+): () => void {
+  const source = new EventSource('/api/events')
+  const setStatus = (status: StreamStatus) => {
+    onStatus?.(status)
+    window.dispatchEvent(new CustomEvent<StreamStatus>('celerum:stream-status', { detail: status }))
+  }
 
-  useEffect(() => {
-    const source = new EventSource('/api/events')
-    const handleEvent = () => {
-      setStatus('live')
-      onUpdate()
-    }
+  const handleEvent = () => {
+    setStatus('live')
+    onUpdate()
+  }
 
-    source.onopen = () => setStatus('live')
-    source.onerror = () => setStatus('reconnecting')
-    source.addEventListener('connected', () => setStatus('live'))
-    for (const evt of STREAM_EVENTS) {
-      source.addEventListener(evt, handleEvent)
-    }
+  setStatus('connecting')
+  source.onopen = () => setStatus('live')
+  source.onerror = () => setStatus('reconnecting')
+  source.addEventListener('connected', () => setStatus('live'))
+  for (const evt of STREAM_EVENTS) {
+    source.addEventListener(evt, handleEvent)
+  }
 
-    return () => {
-      source.close()
-    }
-  }, [onUpdate])
-
-  return status
+  return () => {
+    source.close()
+  }
 }

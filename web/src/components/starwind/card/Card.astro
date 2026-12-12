@@ -1,0 +1,25 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { tv, type VariantProps } from 'tailwind-variants'
+
+interface Props extends HTMLAttributes<'div'>, VariantProps<typeof cardVariants> {}
+
+const cardVariants = tv({
+  base: 'bg-card text-card-foreground rounded-2xl border border-border',
+  variants: {
+    variant: {
+      default: 'bg-card',
+      subtle: 'bg-background/70',
+    },
+  },
+  defaultVariants: {
+    variant: 'default',
+  },
+})
+
+const { variant, class: className, ...rest } = Astro.props
+---
+
+<div class={cardVariants({ variant, class: className })} {...rest}>
+  <slot />
+</div>

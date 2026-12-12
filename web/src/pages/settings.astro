@@ -1,0 +1,683 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro'
+import Icon from '@/components/Icon.astro'
+import Card from '@/components/starwind/card/Card.astro'
+import Button from '@/components/starwind/button/Button.astro'
+import Input from '@/components/starwind/input/Input.astro'
+import StarwindSelect from '@/components/starwind/select/StarwindSelect.astro'
+import SelectTrigger from '@/components/starwind/select/SelectTrigger.astro'
+import SelectValue from '@/components/starwind/select/SelectValue.astro'
+import SelectContent from '@/components/starwind/select/SelectContent.astro'
+---
+
+<DashboardLayout title="Settings" activePath="/settings">
+  <div id="set-loading">
+    <Card class="p-8 text-center text-[13px] text-muted-foreground">
+      Loading Celerum configuration...
+    </Card>
+  </div>
+
+  <div id="set-app" class="hidden grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <div class="xl:col-span-8 flex flex-col gap-5">
+      <Card class="p-5 flex flex-wrap items-center justify-between gap-4">
+        <h1 class="text-[20px] font-semibold text-foreground">Pipeline Settings &amp; Secrets</h1>
+        <div id="set-dirty-actions" class="hidden items-center gap-2.5">
+          <Button id="set-discard-btn" variant="ghost">Discard Changes</Button>
+          <Button id="set-save-btn" variant="default">Save Configuration</Button>
+        </div>
+      </Card>
+
+      <div id="set-error-box" class="hidden"></div>
+      <div id="set-success-box" class="hidden"></div>
+
+      <Card class="p-5 space-y-4">
+        <div class="flex items-center justify-between gap-4">
+          <div>
+            <h2 class="text-[15px] font-semibold text-foreground">LLM Synthesis Provider</h2>
+            <p class="text-[12px] text-muted-foreground">
+              Generates editorial single-paragraph summaries for Breaking clusters.
+            </p>
+          </div>
+          <div id="set-llm-enabled-wrap"></div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[12px] text-muted-foreground mb-1.5">Provider</label>
+            <StarwindSelect id="set-llm-provider" name="provider" defaultValue="openai" class="w-full">
+              <SelectTrigger size="sm" aria-label="LLM Provider">
+                <SelectValue placeholder="OpenAI / Compatible" />
+              </SelectTrigger>
+              <SelectContent size="sm" />
+            </StarwindSelect>
+          </div>
+
+          <div>
+            <label for="set-llm-base-url" class="block text-[12px] text-muted-foreground mb-1.5">Base URL (optional)</label>
+            <Input id="set-llm-base-url" placeholder="Auto-resolved by provider" />
+          </div>
+
+          <div>
+            <label id="set-llm-key-label" for="set-llm-api-key" class="block text-[12px] text-muted-foreground mb-1.5">
+              API Key
+            </label>
+            <Input id="set-llm-api-key" type="password" placeholder="sk-..." />
+          </div>
+
+          <div class="min-w-0">
+            <label for="set-llm-model-input" class="block text-[12px] text-muted-foreground mb-1.5">Model</label>
+            <div class="flex items-center gap-2 min-w-0">
+              <Input id="set-llm-model-input" class="flex-1 min-w-0" placeholder="gpt-4o-mini" />
+              <StarwindSelect id="set-llm-model-select" name="model" defaultValue="" class="hidden flex-1 min-w-0 w-full">
+                <SelectTrigger size="sm" aria-label="Model">
+                  <SelectValue placeholder="Select model..." />
+                </SelectTrigger>
+                <SelectContent size="sm" />
+              </StarwindSelect>
+              <Button id="set-discover-btn" variant="secondary" class="shrink-0">
+                <span id="set-discover-icon" class="inline-flex">
+                  <Icon name="refresh" class="w-3.5 h-3.5" />
+                </span>
+                Fetch Models
+              </Button>
+            </div>
+            <Input id="set-model-search" class="hidden mt-2" placeholder="Filter discovered models..." />
+            <p id="set-discover-status" class="hidden text-[11px] text-muted-foreground mt-1.5"></p>
+          </div>
+        </div>
+      </Card>
+
+      <Card class="p-5 space-y-4">
+        <div>
+          <h2 class="text-[15px] font-semibold text-foreground">Article Enrichment Scraper</h2>
+          <p class="text-[12px] text-muted-foreground">
+            Strictly enforces valid API credentials when Jina or Firecrawl is active.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[12px] text-muted-foreground mb-1.5">Scraper Mode</label>
+            <StarwindSelect id="set-scraper" name="scraper" defaultValue="none" class="w-full">
+              <SelectTrigger size="sm" aria-label="Scraper Mode">
+                <SelectValue placeholder="RSS Description Only" />
+              </SelectTrigger>
+              <SelectContent size="sm" />
+            </StarwindSelect>
+          </div>
+
+          <div id="set-jina-wrap" class="hidden">
+            <label for="set-jina-key" class="block text-[12px] text-muted-foreground mb-1.5">Jina API Key (required)</label>
+            <Input id="set-jina-key" type="password" placeholder="jina_..." />
+          </div>
+
+          <div id="set-firecrawl-wrap" class="hidden">
+            <label for="set-firecrawl-key" class="block text-[12px] text-muted-foreground mb-1.5">Firecrawl API Key (required)</label>
+            <Input id="set-firecrawl-key" type="password" placeholder="fc-..." />
+          </div>
+        </div>
+      </Card>
+
+      <Card class="p-5 space-y-4">
+        <h2 class="text-[15px] font-semibold text-foreground">Engine Timing, Scoring &amp; Keywords</h2>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <div>
+            <label for="set-poll" class="block text-[12px] text-muted-foreground mb-1.5">Poll Interval</label>
+            <Input id="set-poll" />
+          </div>
+          <div>
+            <label for="set-flush" class="block text-[12px] text-muted-foreground mb-1.5">Flush Interval</label>
+            <Input id="set-flush" />
+          </div>
+          <div>
+            <label for="set-window" class="block text-[12px] text-muted-foreground mb-1.5">Sliding Window</label>
+            <Input id="set-window" />
+          </div>
+          <div>
+            <label for="set-breaking" class="block text-[12px] text-muted-foreground mb-1.5">Breaking Score</label>
+            <Input id="set-breaking" type="number" step="0.5" />
+          </div>
+          <div>
+            <label for="set-topk" class="block text-[12px] text-muted-foreground mb-1.5">Top-K Flush</label>
+            <Input id="set-topk" type="number" min="1" step="1" />
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-2">
+          <label for="set-new-kw" class="block text-[12px] text-muted-foreground">Boosted Keywords</label>
+          <div class="flex gap-2 max-w-sm">
+            <Input id="set-new-kw" placeholder="Add boosted keyword..." />
+            <Button id="set-add-kw" variant="secondary">
+              <Icon name="add" class="w-3.5 h-3.5" />
+              Add
+            </Button>
+          </div>
+          <div id="set-kw-list" class="flex flex-wrap gap-2"></div>
+        </div>
+      </Card>
+
+      <Card class="p-5 space-y-4">
+        <h2 class="text-[15px] font-semibold text-foreground">Dispatch Targets</h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-xl bg-background border border-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] font-medium text-foreground">Telegram Bot</span>
+              <div id="set-tg-enabled-wrap"></div>
+            </div>
+            <Input id="set-tg-token" type="password" placeholder="Bot Token" />
+            <Input id="set-tg-chat" placeholder="Chat ID" />
+          </div>
+
+          <div class="p-4 rounded-xl bg-background border border-border space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[13px] font-medium text-foreground">Custom Webhook</span>
+              <div id="set-wh-enabled-wrap"></div>
+            </div>
+            <Input id="set-wh-url" placeholder="https://hooks.example.com/celerum" />
+          </div>
+        </div>
+      </Card>
+    </div>
+
+    <aside class="xl:col-span-4 min-w-0 xl:sticky xl:top-6">
+      <Card class="p-5 space-y-4 overflow-hidden">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-[15px] font-semibold text-foreground truncate">
+            <span class="sm:hidden">Diagnostics</span>
+            <span class="hidden sm:inline">System Doctor Diagnostics</span>
+          </h2>
+          <Button id="set-doctor-btn" size="sm" variant="default" class="shrink-0">
+            Run Doctor
+          </Button>
+        </div>
+
+        <div id="set-doctor-body">
+          <div class="p-6 rounded-xl bg-background border border-border text-left lg:text-center text-[12px] text-muted-foreground">
+            Click &ldquo;Run Doctor&rdquo; to verify Store, Feeds, Scraper, LLM, and Dispatch targets.
+          </div>
+        </div>
+      </Card>
+    </aside>
+  </div>
+</DashboardLayout>
+
+<script>
+  import { ApiError, discoverModels, fetchSettings, runDoctor, saveSettings } from '@/lib/api'
+  import { iconSvg } from '@/lib/icons'
+  import { initStarwindSelects, setSelectOptions, setSelectValue } from '@/lib/starwind-select'
+  import { badgeHtml, noticeHtml, switchHtml } from '@/lib/ui'
+  import { escapeHtml, formatRelativeTime } from '@/lib/utils'
+  import type { DoctorReport, SettingsPayload } from '@/types/api'
+
+  let savedSnapshot: SettingsPayload | null = null
+  let draft: SettingsPayload | null = null
+  let models: string[] = []
+  let modelSearch = ''
+  let doctorReport: DoctorReport | null = null
+  let saving = false
+  let discovering = false
+  let runningDoctor = false
+
+  const el = (id: string) => document.getElementById(id)
+  const val = (id: string) => (el(id) as HTMLInputElement | null)?.value ?? ''
+  const setVal = (id: string, value: string) => {
+    const node = el(id) as HTMLInputElement | null
+    if (node) node.value = value
+  }
+
+  initStarwindSelects()
+  const providerRoot = el('set-llm-provider')
+  const modelSelectRoot = el('set-llm-model-select')
+  const scraperRoot = el('set-scraper')
+
+  if (providerRoot) {
+    setSelectOptions(
+      providerRoot,
+      [
+        { value: 'openai', label: 'OpenAI / Compatible' },
+        { value: 'anthropic', label: 'Anthropic' },
+        { value: 'groq', label: 'Groq' },
+        { value: 'openrouter', label: 'OpenRouter' },
+        { value: 'gemini', label: 'Google Gemini' },
+        { value: 'ollama', label: 'Ollama (Local)' },
+      ],
+      'openai',
+    )
+  }
+
+  if (scraperRoot) {
+    setSelectOptions(
+      scraperRoot,
+      [
+        { value: 'none', label: 'RSS Description Only' },
+        { value: 'direct', label: 'Direct HTTP' },
+        { value: 'jina', label: 'Jina Reader' },
+        { value: 'firecrawl', label: 'Firecrawl' },
+      ],
+      'none',
+    )
+  }
+
+  function showError(msg: string | null) {
+    const box = el('set-error-box')
+    if (!box) return
+    if (!msg) {
+      box.className = 'hidden'
+      box.innerHTML = ''
+    } else {
+      box.className = ''
+      box.innerHTML = noticeHtml('err', msg)
+    }
+  }
+
+  function showSuccess(msg: string | null) {
+    const box = el('set-success-box')
+    if (!box) return
+    if (!msg) {
+      box.className = 'hidden'
+      box.innerHTML = ''
+    } else {
+      box.className = ''
+      box.innerHTML = noticeHtml('ok', msg)
+    }
+  }
+
+  function syncDirtyBar() {
+    const bar = el('set-dirty-actions')
+    if (!bar || !draft || !savedSnapshot) return
+    const dirty = JSON.stringify(draft) !== JSON.stringify(savedSnapshot)
+    bar.className = dirty ? 'flex items-center gap-2.5' : 'hidden'
+  }
+
+  function syncSwitches() {
+    if (!draft) return
+    const llmWrap = el('set-llm-enabled-wrap')
+    if (llmWrap) llmWrap.innerHTML = switchHtml(draft.llm.enabled, 'data-switch="llm"', 'Enable LLM synthesis')
+    const tgWrap = el('set-tg-enabled-wrap')
+    if (tgWrap) tgWrap.innerHTML = switchHtml(draft.dispatch.telegram.enabled, 'data-switch="telegram"', 'Telegram enabled')
+    const whWrap = el('set-wh-enabled-wrap')
+    if (whWrap) whWrap.innerHTML = switchHtml(draft.dispatch.webhook.enabled, 'data-switch="webhook"', 'Webhook enabled')
+
+    const keyLabel = el('set-llm-key-label')
+    if (keyLabel) {
+      keyLabel.textContent =
+        draft.llm.enabled && draft.llm.provider !== 'ollama' ? 'API Key (required)' : 'API Key'
+    }
+  }
+
+  function syncScraperFields() {
+    if (!draft) return
+    const jina = el('set-jina-wrap')
+    const fc = el('set-firecrawl-wrap')
+    if (jina) jina.className = draft.enrichment.scraper === 'jina' ? '' : 'hidden'
+    if (fc) fc.className = draft.enrichment.scraper === 'firecrawl' ? '' : 'hidden'
+  }
+
+  function syncModelControl() {
+    if (!draft) return
+    const input = el('set-llm-model-input') as HTMLInputElement | null
+    const search = el('set-model-search') as HTMLInputElement | null
+    if (!input || !modelSelectRoot || !search) return
+
+    if (models.length > 0) {
+      input.classList.add('hidden')
+      modelSelectRoot.classList.remove('hidden')
+      const q = modelSearch.trim().toLowerCase()
+      const filtered = q ? models.filter((m) => m.toLowerCase().includes(q)) : models
+      const opts: Array<{ value: string; label: string }> = []
+      if (draft.llm.model && !models.includes(draft.llm.model)) {
+        opts.push({ value: draft.llm.model, label: draft.llm.model })
+      }
+      for (const m of filtered) {
+        opts.push({ value: m, label: m })
+      }
+      setSelectOptions(modelSelectRoot, opts, draft.llm.model)
+      search.classList.toggle('hidden', models.length <= 5)
+    } else {
+      input.classList.remove('hidden')
+      modelSelectRoot.classList.add('hidden')
+      search.classList.add('hidden')
+      input.value = draft.llm.model
+    }
+  }
+
+  function syncKeywords() {
+    if (!draft) return
+    const list = el('set-kw-list')
+    if (!list) return
+    list.innerHTML = draft.keywords.boost
+      .map(
+        (kw) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-background border border-border text-[12px] text-foreground">
+          ${escapeHtml(kw)}
+          <button type="button" data-remove-kw="${escapeHtml(kw)}" aria-label="Remove ${escapeHtml(kw)}" class="text-muted-foreground hover:text-foreground cursor-pointer inline-flex">
+            ${iconSvg('close', 'w-3 h-3')}
+          </button>
+        </span>
+      `,
+      )
+      .join('')
+  }
+
+  function syncAllInputs() {
+    if (!draft) return
+    if (providerRoot) setSelectValue(providerRoot, draft.llm.provider, false)
+    setVal('set-llm-base-url', draft.llm.base_url)
+    setVal('set-llm-api-key', draft.llm.api_key)
+    setVal('set-llm-model-input', draft.llm.model)
+    if (scraperRoot) setSelectValue(scraperRoot, draft.enrichment.scraper, false)
+    setVal('set-jina-key', draft.enrichment.jina_api_key)
+    setVal('set-firecrawl-key', draft.enrichment.firecrawl_api_key)
+    setVal('set-poll', draft.engine.poll_interval)
+    setVal('set-flush', draft.engine.flush_interval)
+    setVal('set-window', draft.engine.window_duration)
+    setVal('set-breaking', String(draft.engine.breaking_threshold))
+    setVal('set-topk', String(draft.engine.top_k))
+    setVal('set-tg-token', draft.dispatch.telegram.bot_token)
+    setVal('set-tg-chat', draft.dispatch.telegram.chat_id)
+    setVal('set-wh-url', draft.dispatch.webhook.url)
+
+    syncSwitches()
+    syncScraperFields()
+    syncModelControl()
+    syncKeywords()
+    syncDirtyBar()
+  }
+
+  function renderDoctor() {
+    const body = el('set-doctor-body')
+    if (!body) return
+    if (!doctorReport) {
+      body.innerHTML =
+        '<div class="p-6 rounded-xl bg-background border border-border text-left lg:text-center text-[12px] text-muted-foreground">Click &ldquo;Run Doctor&rdquo; to verify Store, Feeds, Scraper, LLM, and Dispatch targets.</div>'
+      return
+    }
+    const stagesHtml = doctorReport.stages
+      .map((stage) => {
+        const passed = stage.status.toUpperCase() === 'PASS'
+        return `
+          <div class="p-3.5 rounded-xl bg-background border border-border space-y-2 min-w-0 overflow-hidden">
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                ${
+                  passed
+                    ? iconSvg('check-circle', 'w-4 h-4 text-success shrink-0')
+                    : iconSvg('close-circle', 'w-4 h-4 text-error shrink-0')
+                }
+                <span class="text-[13px] font-medium text-foreground truncate">${stage.stage}. ${escapeHtml(stage.name)}</span>
+              </div>
+              ${badgeHtml(`${stage.status} · ${stage.latency_ms}ms`, passed ? 'default' : 'muted', 'shrink-0')}
+            </div>
+            <p title="${escapeHtml(stage.summary)}" class="text-[12px] text-muted-foreground line-clamp-2 [overflow-wrap:anywhere]">
+              ${escapeHtml(stage.summary)}
+            </p>
+            ${
+              stage.detail
+                ? `<div title="${escapeHtml(stage.detail)}" class="px-3 py-2 rounded-lg bg-error/10 border border-error/30 text-[11px] text-error [overflow-wrap:anywhere]">${escapeHtml(stage.detail)}</div>`
+                : ''
+            }
+          </div>
+        `
+      })
+      .join('')
+
+    body.innerHTML = `
+      <div class="space-y-3">
+        <div class="flex items-center justify-between text-[12px] pb-2 border-b border-border">
+          <span class="text-muted-foreground tabular-nums">Checked ${escapeHtml(formatRelativeTime(doctorReport.checked_at))}</span>
+          ${badgeHtml(doctorReport.ok ? 'ALL PASS' : 'CHECK FAILED', doctorReport.ok ? 'success' : 'error')}
+        </div>
+        ${stagesHtml}
+      </div>
+    `
+  }
+
+  function validateClient(cfg: SettingsPayload): string | null {
+    const scraper = cfg.enrichment.scraper.toLowerCase()
+    if (scraper === 'jina' && !cfg.enrichment.jina_api_key.trim()) {
+      return 'Jina scraper selected: a Jina API key is required.'
+    }
+    if (scraper === 'firecrawl' && !cfg.enrichment.firecrawl_api_key.trim()) {
+      return 'Firecrawl scraper selected: a Firecrawl API key is required.'
+    }
+    if (cfg.llm.enabled && cfg.llm.provider.toLowerCase() !== 'ollama' && !cfg.llm.api_key.trim()) {
+      return `LLM provider "${cfg.llm.provider}" requires an API key when enabled.`
+    }
+    return null
+  }
+
+  async function load() {
+    const res = await fetchSettings()
+    const normalized: SettingsPayload = {
+      ...res,
+      keywords: {
+        boost: res.keywords?.boost ?? [],
+        blocklist: res.keywords?.blocklist ?? [],
+      },
+      enrichment: {
+        scraper: res.enrichment?.scraper ?? 'none',
+        jina_api_key: res.enrichment?.jina_api_key ?? '',
+        firecrawl_api_key: res.enrichment?.firecrawl_api_key ?? '',
+      },
+      llm: {
+        enabled: Boolean(res.llm?.enabled),
+        provider: res.llm?.provider ?? 'openai',
+        base_url: res.llm?.base_url ?? '',
+        model: res.llm?.model ?? '',
+        api_key: res.llm?.api_key ?? '',
+        language: res.llm?.language ?? 'en',
+        system_prompt: res.llm?.system_prompt ?? '',
+      },
+      dispatch: {
+        telegram: {
+          enabled: Boolean(res.dispatch?.telegram?.enabled),
+          bot_token: res.dispatch?.telegram?.bot_token ?? '',
+          chat_id: res.dispatch?.telegram?.chat_id ?? '',
+        },
+        webhook: {
+          enabled: Boolean(res.dispatch?.webhook?.enabled),
+          url: res.dispatch?.webhook?.url ?? '',
+          headers: res.dispatch?.webhook?.headers ?? {},
+        },
+      },
+    }
+    savedSnapshot = normalized
+    draft = structuredClone(normalized)
+    el('set-loading')?.classList.add('hidden')
+    const app = el('set-app')
+    if (app) {
+      app.classList.remove('hidden')
+      app.classList.add('grid')
+    }
+    syncAllInputs()
+  }
+
+  const bindField = (id: string, evt: 'input' | 'change', updater: (v: string) => void) => {
+    el(id)?.addEventListener(evt, () => {
+      if (!draft) return
+      updater(val(id))
+      syncDirtyBar()
+    })
+  }
+
+  providerRoot?.addEventListener('starwind-select:change', (e) => {
+    if (!draft) return
+    draft.llm.provider = (e as CustomEvent<{ value: string }>).detail.value
+    syncSwitches()
+    syncDirtyBar()
+  })
+  bindField('set-llm-base-url', 'input', (v) => (draft!.llm.base_url = v))
+  bindField('set-llm-api-key', 'input', (v) => (draft!.llm.api_key = v))
+  bindField('set-llm-model-input', 'input', (v) => (draft!.llm.model = v))
+  modelSelectRoot?.addEventListener('starwind-select:change', (e) => {
+    if (!draft) return
+    draft.llm.model = (e as CustomEvent<{ value: string }>).detail.value
+    syncDirtyBar()
+  })
+  scraperRoot?.addEventListener('starwind-select:change', (e) => {
+    if (!draft) return
+    draft.enrichment.scraper = (e as CustomEvent<{ value: string }>).detail.value
+    syncScraperFields()
+    syncDirtyBar()
+  })
+  bindField('set-jina-key', 'input', (v) => (draft!.enrichment.jina_api_key = v))
+  bindField('set-firecrawl-key', 'input', (v) => (draft!.enrichment.firecrawl_api_key = v))
+  bindField('set-poll', 'input', (v) => (draft!.engine.poll_interval = v))
+  bindField('set-flush', 'input', (v) => (draft!.engine.flush_interval = v))
+  bindField('set-window', 'input', (v) => (draft!.engine.window_duration = v))
+  bindField('set-breaking', 'input', (v) => (draft!.engine.breaking_threshold = Number(v)))
+  bindField('set-topk', 'input', (v) => {
+    const n = Number(v)
+    draft!.engine.top_k = Number.isFinite(n) && n >= 1 ? Math.floor(n) : 1
+  })
+  bindField('set-tg-token', 'input', (v) => (draft!.dispatch.telegram.bot_token = v))
+  bindField('set-tg-chat', 'input', (v) => (draft!.dispatch.telegram.chat_id = v))
+  bindField('set-wh-url', 'input', (v) => (draft!.dispatch.webhook.url = v))
+
+  el('set-model-search')?.addEventListener('input', (e) => {
+    modelSearch = (e.target as HTMLInputElement).value
+    syncModelControl()
+  })
+
+  function addKeyword() {
+    if (!draft) return
+    const input = el('set-new-kw') as HTMLInputElement | null
+    const kw = input?.value.trim() ?? ''
+    if (!kw) return
+    if (!draft.keywords.boost.includes(kw)) {
+      draft.keywords.boost = [...draft.keywords.boost, kw]
+      syncKeywords()
+      syncDirtyBar()
+    }
+    if (input) input.value = ''
+  }
+
+  el('set-add-kw')?.addEventListener('click', addKeyword)
+  el('set-new-kw')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault()
+      addKeyword()
+    }
+  })
+
+  el('set-discard-btn')?.addEventListener('click', () => {
+    if (!savedSnapshot) return
+    draft = structuredClone(savedSnapshot)
+    showError(null)
+    showSuccess(null)
+    syncAllInputs()
+  })
+
+  el('set-save-btn')?.addEventListener('click', async () => {
+    if (!draft || saving) return
+    showError(null)
+    showSuccess(null)
+    const errMsg = validateClient(draft)
+    if (errMsg) {
+      showError(errMsg)
+      return
+    }
+    saving = true
+    const btn = el('set-save-btn') as HTMLButtonElement | null
+    if (btn) {
+      btn.disabled = true
+      btn.textContent = 'Saving...'
+    }
+    try {
+      await saveSettings(draft)
+      savedSnapshot = structuredClone(draft)
+      showSuccess('Configuration saved and hot-reloaded.')
+      syncDirtyBar()
+    } catch (err) {
+      if (err instanceof ApiError) showError(err.message)
+      else showError(err instanceof Error ? err.message : 'Save failed')
+    } finally {
+      saving = false
+      if (btn) {
+        btn.disabled = false
+        btn.textContent = 'Save Configuration'
+      }
+    }
+  })
+
+  el('set-discover-btn')?.addEventListener('click', async () => {
+    if (!draft || discovering) return
+    discovering = true
+    const btn = el('set-discover-btn') as HTMLButtonElement | null
+    const icon = el('set-discover-icon')
+    const statusEl = el('set-discover-status')
+    if (btn) btn.disabled = true
+    icon?.classList.add('animate-spin')
+    showError(null)
+    try {
+      const res = await discoverModels({
+        provider: draft.llm.provider,
+        base_url: draft.llm.base_url,
+        api_key: draft.llm.api_key,
+      })
+      models = res.models
+      if (statusEl) {
+        statusEl.className = 'text-[11px] text-muted-foreground mt-1.5'
+        statusEl.textContent = `${res.models.length} models fetched from ${res.endpoint}`
+      }
+      if (res.models.length > 0 && !res.models.includes(draft.llm.model)) {
+        draft.llm.model = res.models[0]
+      }
+      syncModelControl()
+      syncDirtyBar()
+    } catch (err) {
+      if (statusEl) {
+        statusEl.className = 'text-[11px] text-error mt-1.5'
+        statusEl.textContent = err instanceof Error ? err.message : 'Model discovery failed'
+      }
+    } finally {
+      discovering = false
+      if (btn) btn.disabled = false
+      icon?.classList.remove('animate-spin')
+    }
+  })
+
+  el('set-doctor-btn')?.addEventListener('click', async () => {
+    if (runningDoctor) return
+    runningDoctor = true
+    const btn = el('set-doctor-btn') as HTMLButtonElement | null
+    if (btn) {
+      btn.disabled = true
+      btn.innerHTML = `${iconSvg('loader', 'w-3.5 h-3.5 animate-spin')} Running...`
+    }
+    try {
+      doctorReport = await runDoctor(false, draft ?? undefined)
+      renderDoctor()
+    } finally {
+      runningDoctor = false
+      if (btn) {
+        btn.disabled = false
+        btn.textContent = 'Run Doctor'
+      }
+    }
+  })
+
+  document.addEventListener('click', (e) => {
+    if (!draft) return
+    const target = e.target as HTMLElement
+    const sw = target.closest<HTMLElement>('[data-switch]')
+    if (sw?.dataset.switch) {
+      if (sw.dataset.switch === 'llm') draft.llm.enabled = !draft.llm.enabled
+      if (sw.dataset.switch === 'telegram') draft.dispatch.telegram.enabled = !draft.dispatch.telegram.enabled
+      if (sw.dataset.switch === 'webhook') draft.dispatch.webhook.enabled = !draft.dispatch.webhook.enabled
+      syncSwitches()
+      syncDirtyBar()
+      return
+    }
+    const rm = target.closest<HTMLElement>('[data-remove-kw]')
+    if (rm?.dataset.removeKw) {
+      draft.keywords.boost = draft.keywords.boost.filter((k) => k !== rm.dataset.removeKw)
+      syncKeywords()
+      syncDirtyBar()
+    }
+  })
+
+  void load()
+</script>

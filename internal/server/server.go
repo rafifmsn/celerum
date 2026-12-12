@@ -28,7 +28,7 @@ type Options struct {
 	MCPReadOnly bool
 }
 
-// Server exposes Celerum's REST API, SSE stream, MCP endpoint, and embedded React SPA.
+// Server exposes Celerum's REST API, SSE stream, MCP endpoint, and embedded Astro dashboard.
 type Server struct {
 	eng   *engine.Engine
 	store *store.Store
@@ -108,6 +108,12 @@ func spaHandler(distFS fs.FS) http.Handler {
 
 		if info, err := fs.Stat(distFS, cleanPath); err == nil && !info.IsDir() {
 			fileServer.ServeHTTP(w, r)
+			return
+		}
+
+		if pageBytes, err := fs.ReadFile(distFS, path.Join(cleanPath, "index.html")); err == nil {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write(pageBytes)
 			return
 		}
 

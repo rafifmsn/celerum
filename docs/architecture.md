@@ -33,7 +33,7 @@ sequenceDiagram
 
 ## Design Principles
 
-Celerum is built as a single zero-CGO Go binary combining scheduled RSS/Atom ingestion, deterministic clustering, hybrid alerting, and an embedded React SPA served over standard `net/http`.
+Celerum is built as a single zero-CGO Go binary combining scheduled RSS/Atom ingestion, deterministic clustering, hybrid alerting, and an embedded Astro + Starwind UI dashboard served over standard `net/http`.
 Rather than depending on vector databases or embedding APIs, the pipeline keeps similarity and scoring deterministic, self-contained in memory, and persisted in SQLite (`modernc.org/sqlite` in WAL mode).
 
 ## Ingestion & Adaptive Polling (`internal/feed`, `internal/engine`)
@@ -135,7 +135,7 @@ Celerum pairs immediate alerts for high-velocity stories with periodic top-K dig
 
 ## Web Server, REST API & SSE (`internal/server`, `web/`)
 
-`Server` serves the compiled React SPA embedded from `web/dist` (`web.DistFS`) alongside JSON REST and Server-Sent Events endpoints on `-addr` (default `:8080`):
+`Server` serves the compiled Astro static dashboard embedded from `web/dist` (`web.DistFS`) alongside JSON REST and Server-Sent Events endpoints on `-addr` (default `:8080`):
 
 - **Telemetry & Feed Inspection:** `GET /api/overview` (returns live telemetry charts, cluster windows, and engine stats), `GET /api/clusters`, and `GET /api/articles` (offset pagination and feed filtering).
 - **Source & Config Management:** CRUD routes on `/api/sources`, YAML import/export on `/api/config/yaml`, live hot-reloaded settings on `/api/settings` (`Engine.UpdateConfig`), model discovery on `POST /api/models/discover`, and non-destructive 6-stage pipeline verification on `POST /api/doctor`.

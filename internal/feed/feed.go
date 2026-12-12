@@ -523,18 +523,9 @@ func extractAtomImage(entry atomEntry) string {
 	return extractImageFromHTML(entry.Summary, entry.Content)
 }
 
-func resolveCategory(feedCfg config.FeedConfig, itemCats []string) string {
-	if strings.TrimSpace(feedCfg.Category) != "" && !strings.EqualFold(strings.TrimSpace(feedCfg.Category), "General") {
-		return strings.TrimSpace(feedCfg.Category)
-	}
-	for _, c := range itemCats {
-		c = sanitizeHTMLText(c)
-		if c != "" {
-			return c
-		}
-	}
-	if strings.TrimSpace(feedCfg.Category) != "" {
-		return strings.TrimSpace(feedCfg.Category)
+func resolveCategory(feedCfg config.FeedConfig) string {
+	if cat := strings.TrimSpace(feedCfg.Category); cat != "" {
+		return cat
 	}
 	return "General"
 }
@@ -584,7 +575,7 @@ func (ing *Ingester) Parse(data []byte, feedCfg config.FeedConfig) ([]model.Arti
 				FeedURL:     feedCfg.URL,
 				FeedName:    feedName,
 				FeedTier:    feedCfg.Tier,
-				Category:    resolveCategory(feedCfg, item.Categories),
+				Category:    resolveCategory(feedCfg),
 				Title:       title,
 				Description: desc,
 				URL:         link,
@@ -622,15 +613,6 @@ func (ing *Ingester) Parse(data []byte, feedCfg config.FeedConfig) ([]model.Arti
 				desc = ""
 			}
 
-			var cats []string
-			for _, c := range entry.Categories {
-				if c.Label != "" {
-					cats = append(cats, c.Label)
-				} else if c.Term != "" {
-					cats = append(cats, c.Term)
-				}
-			}
-
 			pubTime := parseDate(entry.Published, entry.Updated)
 			artID := computeID(link, title)
 
@@ -639,7 +621,7 @@ func (ing *Ingester) Parse(data []byte, feedCfg config.FeedConfig) ([]model.Arti
 				FeedURL:     feedCfg.URL,
 				FeedName:    feedName,
 				FeedTier:    feedCfg.Tier,
-				Category:    resolveCategory(feedCfg, cats),
+				Category:    resolveCategory(feedCfg),
 				Title:       title,
 				Description: desc,
 				URL:         link,
@@ -710,7 +692,10 @@ var dateFormats = []string{
 	"2006-01-02",
 }
 
+const maxFutureClockSkew = 5 * time.Minute
+
 func parseDate(dates ...string) time.Time {
+	now := time.Now().UTC()
 	for _, d := range dates {
 		d = strings.TrimSpace(d)
 		if d == "" {
@@ -718,9 +703,12 @@ func parseDate(dates ...string) time.Time {
 		}
 		for _, layout := range dateFormats {
 			if t, err := time.Parse(layout, d); err == nil {
+				if t.After(now.Add(maxFutureClockSkew)) {
+					return now
+				}
 				return t
 			}
 		}
 	}
-	return time.Now()
+	return now
 }

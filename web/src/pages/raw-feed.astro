@@ -1,0 +1,208 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro'
+import Icon from '@/components/Icon.astro'
+import Card from '@/components/starwind/card/Card.astro'
+import Button from '@/components/starwind/button/Button.astro'
+import StarwindSelect from '@/components/starwind/select/StarwindSelect.astro'
+import SelectTrigger from '@/components/starwind/select/SelectTrigger.astro'
+import SelectValue from '@/components/starwind/select/SelectValue.astro'
+import SelectContent from '@/components/starwind/select/SelectContent.astro'
+---
+
+<DashboardLayout title="Raw Feed" activePath="/raw-feed">
+  <div class="flex flex-col gap-5">
+    <Card class="p-5 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-[20px] font-semibold text-foreground">Raw Article Stream</h1>
+        <p class="text-[12px] text-muted-foreground mt-0.5">
+          Chronological RSS/Atom ingestion store
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <StarwindSelect id="raw-category" name="category" defaultValue="" class="min-w-[160px]">
+          <SelectTrigger size="sm" aria-label="Filter by category">
+            <SelectValue placeholder="All Categories" />
+          </SelectTrigger>
+          <SelectContent size="sm" />
+        </StarwindSelect>
+
+        <StarwindSelect id="raw-source" name="source" defaultValue="" class="min-w-[160px]">
+          <SelectTrigger size="sm" aria-label="Filter by source">
+            <SelectValue placeholder="All Sources" />
+          </SelectTrigger>
+          <SelectContent size="sm" />
+        </StarwindSelect>
+      </div>
+    </Card>
+
+    <div id="raw-list">
+      <Card class="p-8 text-center text-[13px] text-muted-foreground">Loading articles...</Card>
+    </div>
+
+    <Card class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-muted-foreground">
+      <span id="raw-range" class="tabular-nums">Showing 0-0 of 0 articles</span>
+
+      <div class="flex items-center gap-2">
+        <Button id="raw-prev" size="sm" variant="outline" disabled>
+          <Icon name="arrow-left" class="w-3.5 h-3.5" />
+          Prev
+        </Button>
+        <span id="raw-page-label" class="tabular-nums px-2 text-foreground">Page 1 / 1</span>
+        <Button id="raw-next" size="sm" variant="outline" disabled>
+          Next
+          <Icon name="arrow-right" class="w-3.5 h-3.5" />
+        </Button>
+      </div>
+    </Card>
+  </div>
+</DashboardLayout>
+
+<script>
+  import { fetchArticles } from '@/lib/api'
+  import { iconSvg } from '@/lib/icons'
+  import { subscribeTelemetryStream } from '@/lib/sse'
+  import { initStarwindSelects, setSelectOptions } from '@/lib/starwind-select'
+  import { badgeHtml, tierBadgeTone } from '@/lib/ui'
+  import { escapeHtml, formatRelativeTime, getSearchQuery, onGlobalSearch, tierLabel } from '@/lib/utils'
+  import type { ArticlesResponse } from '@/types/api'
+
+  let category = ''
+  let source = ''
+  let searchQuery = getSearchQuery()
+  let page = 1
+  const limit = 20
+  let data: ArticlesResponse | null = null
+  let loading = true
+
+  const el = (id: string) => document.getElementById(id)
+
+  initStarwindSelects()
+
+  function syncSelect(id: string, placeholder: string, options: string[], current: string) {
+    const root = el(id)
+    if (!root) return
+    setSelectOptions(
+      root,
+      [{ value: '', label: placeholder }, ...options.map((item) => ({ value: item, label: item }))],
+      current,
+    )
+  }
+
+  function render() {
+    syncSelect('raw-category', 'All Categories', data?.categories ?? [], category)
+    syncSelect('raw-source', 'All Sources', data?.sources ?? [], source)
+
+    const listEl = el('raw-list')
+    if (listEl) {
+      if (loading && !data) {
+        listEl.innerHTML =
+          '<div class="bg-card border border-border rounded-2xl p-8 text-center text-[13px] text-muted-foreground">Loading articles...</div>'
+      } else if ((data?.articles ?? []).length === 0) {
+        listEl.innerHTML =
+          '<div class="bg-card border border-border rounded-2xl p-8 text-center text-[13px] text-muted-foreground">No articles ingested for the current filter criteria.</div>'
+      } else {
+        const rows = (data?.articles ?? [])
+          .map((article) => {
+            const desc = article.description?.trim() ?? ''
+            const hasDistinctDesc =
+              Boolean(desc) && desc.toLowerCase() !== article.title.trim().toLowerCase()
+            return `
+              <a
+                href="${escapeHtml(article.url)}"
+                target="_blank"
+                rel="noreferrer"
+                class="flex flex-col md:flex-row md:items-center gap-2.5 md:gap-4 px-5 py-3.5 hover:bg-secondary/50 transition-colors group"
+              >
+                <div class="flex items-center gap-2 md:w-52 shrink-0 min-w-0">
+                  ${badgeHtml(tierLabel(article.feed_tier), tierBadgeTone(article.feed_tier), 'shrink-0')}
+                  ${badgeHtml(article.feed_name || article.feed_url, 'default', 'truncate max-w-[140px]')}
+                </div>
+
+                <div class="flex-1 min-w-0">
+                  <h3 class="text-[14px] sm:text-[15px] font-semibold text-foreground leading-snug">
+                    ${escapeHtml(article.title)}
+                  </h3>
+                  ${
+                    hasDistinctDesc
+                      ? `<p class="text-[12px] text-muted-foreground line-clamp-2 leading-relaxed mt-1">${escapeHtml(desc)}</p>`
+                      : ''
+                  }
+                </div>
+
+                <div class="flex items-center justify-start md:justify-end gap-2.5 shrink-0 text-[11px]">
+                  ${article.category ? badgeHtml(article.category) : ''}
+                  <span class="text-muted-foreground tabular-nums">
+                    ${escapeHtml(formatRelativeTime(article.published_at || article.ingested_at))}
+                  </span>
+                  ${iconSvg('external-link', 'w-3.5 h-3.5 text-muted-foreground opacity-70 md:opacity-0 md:group-hover:opacity-70 transition-opacity shrink-0')}
+                </div>
+              </a>
+            `
+          })
+          .join('')
+        listEl.innerHTML = `<div class="bg-card border border-border rounded-2xl overflow-hidden divide-y divide-border">${rows}</div>`
+      }
+    }
+
+    const totalCount = data?.total_count ?? 0
+    const totalPages = Math.max(1, Math.ceil(totalCount / limit))
+    const startIdx = totalCount === 0 ? 0 : (page - 1) * limit + 1
+    const endIdx = Math.min(totalCount, page * limit)
+
+    const rangeEl = el('raw-range')
+    if (rangeEl) rangeEl.textContent = `Showing ${startIdx}-${endIdx} of ${totalCount} articles`
+    const pageEl = el('raw-page-label')
+    if (pageEl) pageEl.textContent = `Page ${page} / ${totalPages}`
+    const prevBtn = el('raw-prev') as HTMLButtonElement | null
+    if (prevBtn) prevBtn.disabled = page <= 1
+    const nextBtn = el('raw-next') as HTMLButtonElement | null
+    if (nextBtn) nextBtn.disabled = page >= totalPages
+  }
+
+  async function load() {
+    try {
+      data = await fetchArticles({ category, source, q: searchQuery, page, limit })
+    } finally {
+      loading = false
+      render()
+    }
+  }
+
+  el('raw-category')?.addEventListener('starwind-select:change', (e) => {
+    category = (e as CustomEvent<{ value: string }>).detail.value
+    page = 1
+    void load()
+  })
+
+  el('raw-source')?.addEventListener('starwind-select:change', (e) => {
+    source = (e as CustomEvent<{ value: string }>).detail.value
+    page = 1
+    void load()
+  })
+
+  el('raw-prev')?.addEventListener('click', () => {
+    if (page > 1) {
+      page -= 1
+      void load()
+    }
+  })
+
+  el('raw-next')?.addEventListener('click', () => {
+    const totalPages = Math.max(1, Math.ceil((data?.total_count ?? 0) / limit))
+    if (page < totalPages) {
+      page += 1
+      void load()
+    }
+  })
+
+  onGlobalSearch((q) => {
+    searchQuery = q
+    page = 1
+    void load()
+  })
+
+  render()
+  void load()
+  subscribeTelemetryStream(() => void load())
+</script>

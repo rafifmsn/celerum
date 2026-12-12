@@ -25,6 +25,7 @@ data/
 node_modules/
 web/node_modules/
 web/dist/
+web/.astro/
 
 # IDE and OS
 .DS_Store

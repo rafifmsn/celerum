@@ -1,0 +1,18 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+
+interface Props extends HTMLAttributes<'span'> {
+  placeholder?: string
+}
+
+const { placeholder = '', class: className, ...rest } = Astro.props
+---
+
+<span
+  data-slot="select-value"
+  data-placeholder={placeholder}
+  class:list={['truncate', className]}
+  {...rest}
+>
+  {placeholder}
+</span>

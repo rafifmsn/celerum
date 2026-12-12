@@ -169,7 +169,7 @@ func TestStoreBootstrapSourcesArticlesClustersAndDualPrune(t *testing.T) {
 	if err != nil {
 		t.Fatalf("QueryArticles failed: %v", err)
 	}
-	if total != 12 || len(items) != 5 || len(cats) != 1 || len(srcs) != 1 {
+	if total != 12 || len(items) != 5 || len(cats) != 2 || len(srcs) != 2 {
 		t.Fatalf("unexpected query result: total=%d len=%d cats=%v srcs=%v", total, len(items), cats, srcs)
 	}
 
@@ -271,11 +271,21 @@ func TestStoreReadOnlyAndConfigRevision(t *testing.T) {
 		t.Fatalf("expected initial revision 0, got %d (err=%v)", r0, err)
 	}
 
-	created, err := st.CreateSource(SourceRecord{
-		Name:    "CoinDesk",
-		URL:     "https://coindesk.com/rss",
+	if _, err := st.CreateSource(SourceRecord{
+		Name:    "MissingCat",
+		URL:     "https://missing.example/rss",
 		Tier:    1,
 		Enabled: true,
+	}); err == nil {
+		t.Fatalf("expected error when creating source with blank category")
+	}
+
+	created, err := st.CreateSource(SourceRecord{
+		Name:     "CoinDesk",
+		URL:      "https://coindesk.com/rss",
+		Category: "Crypto",
+		Tier:     1,
+		Enabled:  true,
 	})
 	if err != nil {
 		t.Fatalf("CreateSource: %v", err)
