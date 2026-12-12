@@ -28,7 +28,7 @@ type Options struct {
 	MCPReadOnly bool
 }
 
-// Server exposes Celerum's REST API, SSE stream, MCP endpoint, and embedded React SPA.
+// Server exposes Celerum's REST API, SSE stream, MCP endpoint, and embedded Astro dashboard.
 type Server struct {
 	eng   *engine.Engine
 	store *store.Store

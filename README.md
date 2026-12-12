@@ -35,7 +35,7 @@
 - **Velocity Scoring:** Scores unique-source corroboration weighted by inverted publisher tiers (`Tier 1` > `Tier 2` > `Tier 3+`), keyword boosts, and a 2-hour half-life decay.
 - **Hybrid Dispatch & Retries:** Immediate alerts above `breaking_threshold`, periodic `flush_interval` digests for top-K clusters, SQLite deduplication, and exponential-backoff retries.
 - **AI Enrichment with Safe Fallback:** OpenAI-compatible `/chat/completions` (OpenRouter, DeepSeek, OpenAI, Groq, Ollama) paired with `none`, `direct`, `jina`, or `firecrawl` scrapers; falls back to raw RSS links on timeout.
-- **Single-Binary UI & Storage:** Zero-CGO SQLite (`modernc.org/sqlite`) with 7-day retention and an embedded React + SSE dashboard (`/api/events`).
+- **Single-Binary UI & Storage:** Zero-CGO SQLite (`modernc.org/sqlite`) with 7-day retention and an embedded Astro + Starwind UI dashboard with SSE (`/api/events`).
 - **MCP Server:** Exposes `get_top_clusters`, `get_raw_feed`, `search_articles`, `manage_sources`, and `run_doctor` plus `celerum://feeds` and `celerum://clusters/latest` over stdio (`celerum mcp`, `--read-only`) or `/mcp` (`--mcp-read-only`).
 
 ## Dashboard
