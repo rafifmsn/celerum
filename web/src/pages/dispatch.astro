@@ -20,7 +20,7 @@ import Button from '@/components/starwind/button/Button.astro'
           <button
             type="button"
             data-tab="pending"
-            class="px-3.5 py-1.5 rounded-md text-[12px] font-semibold transition-colors cursor-pointer bg-foreground text-background"
+            class="px-3.5 py-1.5 rounded-md text-[12px] font-semibold transition-colors cursor-pointer bg-primary text-primary-foreground"
           >
             Pending &amp; Retrying <span id="disp-pending-count" class="hidden sm:inline tabular-nums">(0)</span>
           </button>
@@ -91,7 +91,7 @@ import Button from '@/components/starwind/button/Button.astro'
       const active = btn.dataset.tab === tab
       btn.className = `px-3.5 py-1.5 rounded-md text-[12px] transition-colors cursor-pointer ${
         active
-          ? 'bg-foreground text-background font-semibold'
+          ? 'bg-primary text-primary-foreground font-semibold'
           : 'text-muted-foreground hover:text-foreground font-medium'
       }`
     })
