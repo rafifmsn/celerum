@@ -1,8 +1,10 @@
-import { clsx, type ClassValue } from 'clsx'
-import { twMerge } from 'tailwind-merge'
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
+export function escapeHtml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
 }
 
 export function formatUtcTime(value?: string): string {
@@ -51,4 +53,18 @@ export function tierLabel(tier: number): string {
 export function clampPct(value: number): number {
   if (!Number.isFinite(value)) return 0
   return Math.max(0, Math.min(100, value))
+}
+
+export function getSearchQuery(): string {
+  const input = document.getElementById('global-search') as HTMLInputElement | null
+  return input?.value.trim() ?? ''
+}
+
+export function onGlobalSearch(callback: (query: string) => void): () => void {
+  const handler = (event: Event) => {
+    const detail = (event as CustomEvent<string>).detail
+    callback(typeof detail === 'string' ? detail : getSearchQuery())
+  }
+  window.addEventListener('celerum:search', handler)
+  return () => window.removeEventListener('celerum:search', handler)
 }

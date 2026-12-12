@@ -1,0 +1,21 @@
+---
+import { REMIX_ICONS, type RemixIconName } from '@/lib/icons'
+
+interface Props {
+  name: RemixIconName
+  class?: string
+}
+
+const { name, class: className = 'w-4 h-4' } = Astro.props
+const path = REMIX_ICONS[name]
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 24 24"
+  fill="currentColor"
+  class={className}
+  aria-hidden="true"
+>
+  <path d={path} />
+</svg>

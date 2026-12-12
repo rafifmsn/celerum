@@ -1,0 +1,627 @@
+---
+import DashboardLayout from '@/layouts/DashboardLayout.astro'
+import Icon from '@/components/Icon.astro'
+import Card from '@/components/starwind/card/Card.astro'
+import Button from '@/components/starwind/button/Button.astro'
+import Badge from '@/components/starwind/badge/Badge.astro'
+
+const tierPills = [
+  { id: 'all', label: 'All Tiers' },
+  { id: '1', label: 'Tier 1' },
+  { id: '2', label: 'Tier 2' },
+  { id: '3', label: 'Tier 3+' },
+]
+---
+
+<DashboardLayout title="Command Center" activePath="/">
+  <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+    <div class="xl:col-span-8 flex flex-col gap-5">
+      <Card class="p-6 sm:p-7 relative overflow-hidden starwind-surface-dot">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-6 flex flex-col gap-4">
+            <div>
+              <h1 class="text-[28px] sm:text-[32px] font-semibold tracking-tight text-foreground leading-tight">
+                Command Center
+              </h1>
+              <p class="text-[13px] text-muted-foreground mt-1.5 max-w-72">
+                Real-time ingestion velocity, shingle clustering compression, and SLA webhook delivery.
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-background border border-border text-[12px] text-muted-foreground tabular-nums">
+                <Icon name="time" class="w-3.5 h-3.5 text-muted-foreground" />
+                <span id="ov-window">Window: --:-- UTC - --:-- UTC</span>
+              </div>
+
+              <div class="flex items-center gap-1 bg-background border border-border rounded-lg p-1" id="ov-tier-pills">
+                {
+                  tierPills.map((pill, idx) => (
+                    <button
+                      type="button"
+                      data-tier={pill.id}
+                      class:list={[
+                        'px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer',
+                        idx === 0
+                          ? 'bg-foreground text-background font-semibold'
+                          : 'text-muted-foreground hover:text-foreground',
+                      ]}
+                    >
+                      {pill.label}
+                    </button>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+
+          <div
+            id="ov-fan-cards"
+            class="lg:col-span-6 relative h-[180px] hidden sm:flex items-center justify-center"
+          >
+          </div>
+        </div>
+      </Card>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <Card class="p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-muted-foreground">Cluster Compression</span>
+            <Icon name="stack" class="w-4 h-4 text-muted-foreground" />
+          </div>
+
+          <div class="flex items-baseline justify-between gap-2">
+            <div id="ov-dedup-pct" class="text-[32px] font-semibold tracking-tight text-foreground tabular-nums">
+              0%
+            </div>
+            <div id="ov-shingled-ratio" class="text-[12px] text-muted-foreground tabular-nums">0 / 0</div>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] text-muted-foreground mb-1 tabular-nums">
+                <span>Unique Clusters</span>
+                <span id="ov-window-clusters">0</span>
+              </div>
+              <div id="ov-bar-dedup"></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-muted-foreground mb-1 tabular-nums">
+                <span>Index Pruned Pairs</span>
+                <span id="ov-pruned-ratio">0%</span>
+              </div>
+              <div id="ov-bar-pruned"></div>
+            </div>
+          </div>
+        </Card>
+
+        <Card class="p-5 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-muted-foreground">Conditional 304 Rate</span>
+            <Icon name="flashlight" class="w-4 h-4 text-muted-foreground" />
+          </div>
+
+          <div id="ov-gauge-304"></div>
+
+          <div class="flex items-center justify-between text-[11px] text-muted-foreground pt-1.5 border-t border-border tabular-nums">
+            <span>Bandwidth Saved Ratio</span>
+            <span id="ov-saved-ratio" class="text-foreground font-medium">0%</span>
+          </div>
+        </Card>
+
+        <Card class="p-5 flex flex-col justify-between gap-4">
+          <div class="flex items-center justify-between">
+            <span class="text-[13px] font-medium text-muted-foreground">Breaking Signal Rate</span>
+            <Icon name="fire" class="w-4 h-4 text-muted-foreground" />
+          </div>
+
+          <div class="flex items-baseline justify-between">
+            <div id="ov-breaking-pct" class="text-[32px] font-semibold tracking-tight text-foreground tabular-nums">
+              0%
+            </div>
+            <Badge id="ov-breaking-threshold" variant="primary" class="tabular-nums">&ge; 8.0</Badge>
+          </div>
+
+          <div class="space-y-2.5">
+            <div>
+              <div class="flex justify-between text-[11px] text-muted-foreground mb-1 tabular-nums">
+                <span>Breaking Clusters</span>
+                <span id="ov-breaking-count">0</span>
+              </div>
+              <div id="ov-bar-breaking"></div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-muted-foreground mb-1 tabular-nums">
+                <span>Window Raw Articles</span>
+                <span id="ov-raw-articles">0</span>
+              </div>
+              <div id="ov-bar-raw"></div>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <Card class="p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-[14px] font-semibold text-foreground">Pipeline Efficiency Matrix</h2>
+            <Badge id="ov-llm-pct">0% LLM</Badge>
+          </div>
+
+          <div id="ov-chart-efficiency"></div>
+
+          <div class="grid grid-cols-4 gap-2 pt-2.5 border-t border-border text-center tabular-nums">
+            <div>
+              <div class="text-[11px] text-muted-foreground">Shingle Prune</div>
+              <div id="ov-index-pruned" class="text-[14px] font-semibold text-foreground mt-0.5">0%</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-muted-foreground">Similarity Cut</div>
+              <div id="ov-jaccard-cut" class="text-[14px] font-semibold text-foreground mt-0.5">0%</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-muted-foreground">Scraper OK</div>
+              <div id="ov-scraper-ok" class="text-[14px] font-semibold text-foreground mt-0.5">0%</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-muted-foreground">RSS Fallback</div>
+              <div id="ov-rss-fallback" class="text-[14px] font-semibold text-foreground mt-0.5">0%</div>
+            </div>
+          </div>
+        </Card>
+
+        <Card class="p-5 flex flex-col gap-4">
+          <div class="flex items-center justify-between gap-3">
+            <h2 class="text-[14px] font-semibold text-foreground">Dispatch &amp; SLA Matrix</h2>
+            <Badge id="ov-sla-pct">100% SLA</Badge>
+          </div>
+
+          <div id="ov-chart-dispatch"></div>
+
+          <div class="grid grid-cols-4 gap-2 pt-2.5 border-t border-border text-center tabular-nums">
+            <div>
+              <div class="text-[11px] text-muted-foreground">Dispatched</div>
+              <div id="ov-dispatched-total" class="text-[14px] font-semibold text-foreground mt-0.5">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-muted-foreground">Immediate</div>
+              <div id="ov-immediate-pct" class="text-[14px] font-semibold text-foreground mt-0.5">0%</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-muted-foreground">Retry Queue</div>
+              <div id="ov-retry-count" class="text-[14px] font-semibold text-foreground mt-0.5">0</div>
+            </div>
+            <div>
+              <div class="text-[11px] text-muted-foreground">Buffered</div>
+              <div id="ov-buffered-count" class="text-[14px] font-semibold text-foreground mt-0.5">0</div>
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <div id="ov-top-cards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+    </div>
+
+    <aside class="xl:col-span-4 bg-card border border-border rounded-2xl p-5 flex flex-col gap-4 xl:sticky xl:top-6">
+      <div class="flex items-center gap-2">
+        <Icon name="sparkling" class="w-4 h-4 text-foreground" />
+        <h2 class="text-[14px] font-semibold text-foreground">AI Synthesis Briefing</h2>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <Button size="sm" variant="outline" href="/sources">
+          Sources
+          <Icon name="arrow-right-up" class="w-3.5 h-3.5" />
+        </Button>
+        <Button size="sm" variant="outline" href="/raw-feed">
+          Raw RSS
+          <Icon name="arrow-right-up" class="w-3.5 h-3.5" />
+        </Button>
+        <Button id="ov-flush-btn" size="sm" variant="default">
+          <Icon name="send" class="w-3.5 h-3.5" />
+          <span id="ov-flush-label">Flush Now</span>
+        </Button>
+      </div>
+
+      <div id="ov-flush-notice" class="hidden"></div>
+      <div id="ov-active-cluster"></div>
+      <div id="ov-cluster-list" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-1"></div>
+
+      <div class="mt-auto pt-3 border-t border-border">
+        <div class="flex items-center gap-2 bg-background border border-input rounded-xl p-1.5">
+          <button
+            type="button"
+            disabled
+            title="Interactive AI query coming soon"
+            aria-label="Add context (Interactive AI query coming soon)"
+            class="w-8 h-8 rounded-lg bg-secondary/60 text-muted-foreground flex items-center justify-center opacity-50 cursor-not-allowed shrink-0"
+          >
+            <Icon name="add" class="w-4 h-4" />
+          </button>
+
+          <div class="relative flex-1">
+            <span class="text-muted-foreground absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
+              <Icon name="filter" class="w-3.5 h-3.5" />
+            </span>
+            <input
+              id="ov-right-filter"
+              type="text"
+              placeholder="Filter visible clusters..."
+              class="w-full bg-transparent border-0 pl-7 pr-2 py-1 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0"
+            />
+          </div>
+
+          <button
+            type="button"
+            disabled
+            title="Interactive AI query coming soon"
+            aria-label="Send AI prompt (Interactive AI query coming soon)"
+            class="w-8 h-8 rounded-lg bg-secondary/60 text-muted-foreground flex items-center justify-center opacity-50 cursor-not-allowed shrink-0"
+          >
+            <Icon name="send" class="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <p class="text-[11px] text-muted-foreground mt-1.5 px-1">
+          Client-side cluster filter active. Interactive AI query coming soon.
+        </p>
+      </div>
+    </aside>
+  </div>
+</DashboardLayout>
+
+<script>
+  import { fetchOverview, flushDispatch } from '@/lib/api'
+  import { renderBarcodeStrip, renderSemiCircularGauge, renderWaveCombChart } from '@/lib/charts'
+  import { iconSvg } from '@/lib/icons'
+  import { renderFormattedSummary } from '@/lib/markdown'
+  import { subscribeTelemetryStream } from '@/lib/sse'
+  import { badgeHtml, tierBadgeTone } from '@/lib/ui'
+  import {
+    escapeHtml,
+    formatCountdown,
+    formatRelativeTime,
+    formatUtcTime,
+    getSearchQuery,
+    onGlobalSearch,
+    tierLabel,
+  } from '@/lib/utils'
+  import type { OverviewClusterSummary, OverviewMetrics } from '@/types/api'
+
+  let data: OverviewMetrics | null = null
+  let tier = 'all'
+  let searchQuery = getSearchQuery()
+  let rightFilter = ''
+  let selectedClusterId: string | null = null
+  let summaryExpanded = false
+  let countdown = 0
+  let flushing = false
+
+  const el = (id: string) => document.getElementById(id)
+
+  function getVisibleClusters(): OverviewClusterSummary[] {
+    const list = data?.top_clusters ?? []
+    const q = (rightFilter || searchQuery).trim().toLowerCase()
+    if (!q) return list
+    return list.filter(
+      (c) =>
+        c.headline.toLowerCase().includes(q) ||
+        c.lead_source.toLowerCase().includes(q) ||
+        c.category.toLowerCase().includes(q) ||
+        c.summary.toLowerCase().includes(q),
+    )
+  }
+
+  function renderTierPills() {
+    document.querySelectorAll<HTMLButtonElement>('#ov-tier-pills button[data-tier]').forEach((btn) => {
+      const active = btn.dataset.tier === tier
+      btn.className = `px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
+        active ? 'bg-foreground text-background font-semibold' : 'text-muted-foreground hover:text-foreground'
+      }`
+    })
+  }
+
+  function renderDispatchChartOnly() {
+    const chartEl = el('ov-chart-dispatch')
+    if (chartEl) {
+      chartEl.innerHTML = renderWaveCombChart(data?.hourly_dispatch_series ?? [], formatCountdown(countdown))
+    }
+  }
+
+  function renderClustersSection() {
+    const clusters = getVisibleClusters()
+    const activeCluster =
+      clusters.length === 0 ? null : (clusters.find((c) => c.id === selectedClusterId) ?? clusters[0])
+
+    const fanEl = el('ov-fan-cards')
+    if (fanEl) {
+      const fanCards = [clusters[0] ?? null, clusters[1] ?? null, clusters[2] ?? null]
+      const layouts = [
+        '-rotate-6 -translate-x-12 translate-y-2 z-10 bg-background/90 opacity-75',
+        'rotate-0 translate-y-0 z-20 bg-card shadow-2xl',
+        'rotate-6 translate-x-12 translate-y-3 z-10 bg-background/90 opacity-75',
+      ]
+      fanEl.innerHTML = fanCards
+        .map(
+          (card, idx) => `
+          <button
+            type="button"
+            data-select-cluster="${escapeHtml(card?.id ?? '')}"
+            class="absolute w-[220px] rounded-xl border border-border p-4 text-left transition-transform hover:scale-[1.03] cursor-pointer ${layouts[idx]}"
+          >
+            <div class="flex items-center justify-between gap-2 text-[11px] text-muted-foreground mb-2">
+              <span class="truncate">${escapeHtml(card?.lead_source || 'Standby Feed')}</span>
+              <span class="px-1.5 py-0.5 rounded bg-secondary text-foreground font-semibold tabular-nums">
+                ${card ? card.score.toFixed(1) : '0.0'}
+              </span>
+            </div>
+            <p class="text-[12px] font-medium text-foreground line-clamp-3 leading-snug">
+              ${escapeHtml(card?.headline || 'Waiting for clustered intelligence articles in window')}
+            </p>
+            <div class="flex items-center justify-between text-[10px] text-muted-foreground mt-3 tabular-nums">
+              <span>${card ? tierLabel(card.tier) : 'T3'}</span>
+              <span>${card ? `${card.source_count} sources` : '0 sources'}</span>
+            </div>
+          </button>
+        `,
+        )
+        .join('')
+    }
+
+    const topCardsEl = el('ov-top-cards')
+    if (topCardsEl) {
+      topCardsEl.innerHTML = clusters
+        .slice(0, 3)
+        .map((cluster) => {
+          const selected = activeCluster?.id === cluster.id
+          return `
+            <button
+              type="button"
+              data-select-cluster="${escapeHtml(cluster.id)}"
+              class="text-left bg-card border rounded-2xl p-4 transition-colors cursor-pointer flex flex-col justify-between gap-3 ${
+                selected ? 'border-foreground/60 bg-secondary/50' : 'border-border hover:border-outline'
+              }"
+            >
+              <div class="flex items-center justify-between gap-2">
+                ${badgeHtml(`${tierLabel(cluster.tier)} · ${cluster.lead_source}`, tierBadgeTone(cluster.tier))}
+                <span class="text-[12px] font-semibold text-foreground tabular-nums">${cluster.score.toFixed(1)}</span>
+              </div>
+              <h3 class="text-[13px] font-medium text-foreground line-clamp-2 leading-snug">
+                ${escapeHtml(cluster.headline)}
+              </h3>
+              <div class="flex items-center justify-between text-[11px] text-muted-foreground tabular-nums">
+                <span>${cluster.source_count} sources</span>
+                <span>${escapeHtml(formatRelativeTime(cluster.updated_at))}</span>
+              </div>
+            </button>
+          `
+        })
+        .join('')
+    }
+
+    const activeEl = el('ov-active-cluster')
+    if (activeEl) {
+      if (!activeCluster) {
+        activeEl.innerHTML = `
+          <div class="bg-background border border-border rounded-xl p-6 text-center text-[13px] text-muted-foreground">
+            No clusters match the current tier or filter criteria.
+          </div>
+        `
+      } else {
+        const rawSummary =
+          activeCluster.summary ||
+          'No synthesized paragraph recorded yet; inspect linked publisher coverage below.'
+        const isBreaking = activeCluster.score >= (data?.breaking_threshold ?? 8)
+        const sourcesHtml = (activeCluster.sources ?? [])
+          .slice(0, 4)
+          .map(
+            (src) => `
+            <a
+              href="${escapeHtml(src.url)}"
+              target="_blank"
+              rel="noreferrer"
+              class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-card hover:bg-secondary/70 border border-border transition-colors text-[12px]"
+            >
+              <span class="truncate text-foreground/90">${escapeHtml(tierLabel(src.tier))} &middot; ${escapeHtml(src.name)}</span>
+              ${iconSvg('external-link', 'w-3.5 h-3.5 shrink-0 text-muted-foreground')}
+            </a>
+          `,
+          )
+          .join('')
+
+        activeEl.innerHTML = `
+          <div class="bg-background border border-border rounded-xl p-4 flex flex-col gap-3">
+            <div class="flex items-center justify-between gap-2 text-[11px]">
+              ${badgeHtml(`Score ${activeCluster.score.toFixed(2)}`, isBreaking ? 'breaking' : 'heartbeat')}
+              <span class="text-muted-foreground tabular-nums">${escapeHtml(formatRelativeTime(activeCluster.updated_at))}</span>
+            </div>
+            <h3 class="text-[15px] font-semibold text-foreground leading-snug">${escapeHtml(activeCluster.headline)}</h3>
+            ${renderFormattedSummary(rawSummary, {
+              maxChars: 220,
+              expanded: summaryExpanded,
+              toggleId: 'overview-summary',
+            })}
+            <div class="border-t border-border pt-3 space-y-2">
+              <div class="text-[11px] uppercase tracking-wider text-muted-foreground">
+                Corroborating Sources (${activeCluster.sources?.length ?? activeCluster.source_count})
+              </div>
+              ${sourcesHtml}
+            </div>
+          </div>
+        `
+      }
+    }
+
+    const listEl = el('ov-cluster-list')
+    if (listEl) {
+      listEl.innerHTML = clusters
+        .map((item) => {
+          const isSelected = activeCluster?.id === item.id
+          return `
+            <button
+              type="button"
+              data-select-cluster="${escapeHtml(item.id)}"
+              class="w-full text-left px-3 py-2 rounded-lg border transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                isSelected
+                  ? 'bg-secondary border-outline/60 text-foreground'
+                  : 'bg-background border-border text-muted-foreground hover:text-foreground hover:bg-secondary/40'
+              }"
+            >
+              <span class="truncate text-[12px] font-medium">${escapeHtml(item.headline)}</span>
+              <span class="text-[11px] tabular-nums text-muted-foreground shrink-0">${item.score.toFixed(1)}</span>
+            </button>
+          `
+        })
+        .join('')
+    }
+  }
+
+  function renderAll() {
+    const setText = (id: string, text: string) => {
+      const node = el(id)
+      if (node) node.textContent = text
+    }
+
+    setText(
+      'ov-window',
+      `Window: ${formatUtcTime(data?.window_start_utc)} - ${formatUtcTime(data?.window_end_utc)}`,
+    )
+    setText('ov-dedup-pct', `${Math.round(data?.dedup_efficiency_pct ?? 0)}%`)
+    setText('ov-shingled-ratio', `${data?.shingled_count ?? 0} / ${data?.raw_fetched_count ?? 0}`)
+    setText('ov-window-clusters', String(data?.window_clusters ?? 0))
+    setText('ov-pruned-ratio', `${Math.round(data?.pruned_pair_ratio ?? 0)}%`)
+    setText('ov-saved-ratio', `${Math.round(data?.conditional_304_ratio ?? 0)}%`)
+    setText('ov-breaking-pct', `${Math.round(data?.breaking_rate_pct ?? 0)}%`)
+    setText('ov-breaking-threshold', `>= ${(data?.breaking_threshold ?? 8).toFixed(1)}`)
+    setText('ov-breaking-count', String(data?.breaking_clusters_count ?? 0))
+    setText('ov-raw-articles', String(data?.window_raw_articles ?? 0))
+    setText('ov-llm-pct', `${Math.round(data?.llm_enriched_pct ?? 0)}% LLM`)
+    setText('ov-index-pruned', `${Math.round(data?.index_pruned_pct ?? 0)}%`)
+    setText('ov-jaccard-cut', `${Math.round(data?.jaccard_reduction_pct ?? 0)}%`)
+    setText('ov-scraper-ok', `${Math.round(data?.scraper_success_pct ?? 0)}%`)
+    setText('ov-rss-fallback', `${Math.round(data?.rss_fallback_pct ?? 0)}%`)
+    setText('ov-sla-pct', `${Math.round(data?.delivery_sla_pct ?? 100)}% SLA`)
+    setText('ov-dispatched-total', String(data?.dispatched_total ?? 0))
+    setText('ov-immediate-pct', `${Math.round(data?.immediate_alert_pct ?? 0)}%`)
+    setText('ov-retry-count', String(data?.retry_queue_count ?? 0))
+    setText('ov-buffered-count', String(data?.top_k_buffered_count ?? 0))
+
+    const barDedup = el('ov-bar-dedup')
+    if (barDedup) barDedup.innerHTML = renderBarcodeStrip(data?.dedup_efficiency_pct ?? 0, 'bright')
+    const barPruned = el('ov-bar-pruned')
+    if (barPruned) barPruned.innerHTML = renderBarcodeStrip(data?.pruned_pair_ratio ?? 0, 'muted')
+    const gauge = el('ov-gauge-304')
+    if (gauge) {
+      gauge.innerHTML = renderSemiCircularGauge(
+        data?.cache_hit_pct ?? 0,
+        `${data?.feeds_304_count ?? 0} of ${data?.feeds_total_active ?? 0} cached`,
+      )
+    }
+    const barBreaking = el('ov-bar-breaking')
+    if (barBreaking) barBreaking.innerHTML = renderBarcodeStrip(data?.breaking_rate_pct ?? 0, 'bright')
+    const barRaw = el('ov-bar-raw')
+    if (barRaw) {
+      const pct = Math.min(
+        100,
+        ((data?.active_clusters_count ?? 0) / Math.max(1, data?.window_raw_articles ?? 1)) * 100,
+      )
+      barRaw.innerHTML = renderBarcodeStrip(pct, 'medium')
+    }
+    const effChart = el('ov-chart-efficiency')
+    if (effChart) {
+      effChart.innerHTML = renderWaveCombChart(
+        data?.hourly_efficiency_series ?? [],
+        formatUtcTime(data?.window_end_utc).replace(' UTC', ''),
+      )
+    }
+
+    renderDispatchChartOnly()
+    renderClustersSection()
+  }
+
+  async function loadOverview() {
+    try {
+      const res = await fetchOverview(tier)
+      data = res
+      countdown = res.next_flush_in_seconds ?? 0
+      renderAll()
+    } catch {
+      // keep previous metrics on transient polling error
+    }
+  }
+
+  el('ov-tier-pills')?.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-tier]')
+    if (!btn || !btn.dataset.tier) return
+    tier = btn.dataset.tier
+    renderTierPills()
+    void loadOverview()
+  })
+
+  el('ov-right-filter')?.addEventListener('input', (e) => {
+    rightFilter = (e.target as HTMLInputElement).value
+    renderClustersSection()
+  })
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement
+    const selectBtn = target.closest<HTMLElement>('[data-select-cluster]')
+    if (selectBtn) {
+      const id = selectBtn.dataset.selectCluster
+      if (id) {
+        selectedClusterId = id
+        summaryExpanded = false
+        renderClustersSection()
+      }
+      return
+    }
+    const toggleBtn = target.closest<HTMLElement>('[data-summary-toggle="overview-summary"]')
+    if (toggleBtn) {
+      summaryExpanded = !summaryExpanded
+      renderClustersSection()
+    }
+  })
+
+  el('ov-flush-btn')?.addEventListener('click', async () => {
+    if (flushing) return
+    flushing = true
+    const btn = el('ov-flush-btn') as HTMLButtonElement | null
+    const label = el('ov-flush-label')
+    const notice = el('ov-flush-notice')
+    if (btn) btn.disabled = true
+    if (label) label.textContent = 'Flushing...'
+    if (notice) notice.className = 'hidden'
+    try {
+      const res = await flushDispatch()
+      if (notice) {
+        notice.className = 'px-3 py-2 rounded-lg bg-secondary border border-border text-[12px] text-foreground'
+        notice.textContent = `Flushed ${res.dispatched_count} buffered cluster(s)`
+      }
+      await loadOverview()
+    } catch (err) {
+      if (notice) {
+        notice.className = 'px-3 py-2 rounded-lg bg-error/10 border border-error/30 text-[12px] text-error'
+        notice.textContent = err instanceof Error ? err.message : 'Flush failed'
+      }
+    } finally {
+      flushing = false
+      if (btn) btn.disabled = false
+      if (label) label.textContent = 'Flush Now'
+    }
+  })
+
+  onGlobalSearch((q) => {
+    searchQuery = q
+    renderClustersSection()
+  })
+
+  window.setInterval(() => {
+    if (countdown > 0) {
+      countdown -= 1
+      renderDispatchChartOnly()
+    }
+  }, 1000)
+
+  renderAll()
+  void loadOverview()
+  subscribeTelemetryStream(() => void loadOverview())
+</script>

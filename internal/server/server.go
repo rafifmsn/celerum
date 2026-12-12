@@ -111,6 +111,12 @@ func spaHandler(distFS fs.FS) http.Handler {
 			return
 		}
 
+		if pageBytes, err := fs.ReadFile(distFS, path.Join(cleanPath, "index.html")); err == nil {
+			w.Header().Set("Content-Type", "text/html; charset=utf-8")
+			_, _ = w.Write(pageBytes)
+			return
+		}
+
 		indexBytes, err := fs.ReadFile(distFS, "index.html")
 		if err != nil {
 			http.NotFound(w, r)
