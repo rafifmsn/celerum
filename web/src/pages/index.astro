@@ -228,42 +228,17 @@ const tierPills = [
       <div id="ov-cluster-list" class="space-y-1.5 max-h-[210px] overflow-y-auto pr-1"></div>
 
       <div class="mt-auto pt-3 border-t border-border">
-        <div class="flex items-center gap-2 bg-background border border-input rounded-xl p-1.5">
-          <button
-            type="button"
-            disabled
-            title="Interactive AI query coming soon"
-            aria-label="Add context (Interactive AI query coming soon)"
-            class="w-8 h-8 rounded-lg bg-secondary/60 text-muted-foreground flex items-center justify-center opacity-50 cursor-not-allowed shrink-0"
-          >
-            <Icon name="add" class="w-4 h-4" />
-          </button>
-
-          <div class="relative flex-1">
-            <span class="text-muted-foreground absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
-              <Icon name="filter" class="w-3.5 h-3.5" />
-            </span>
-            <input
-              id="ov-right-filter"
-              type="text"
-              placeholder="Filter visible clusters..."
-              class="w-full bg-transparent border-0 pl-7 pr-2 py-1 text-[12px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-0"
-            />
-          </div>
-
-          <button
-            type="button"
-            disabled
-            title="Interactive AI query coming soon"
-            aria-label="Send AI prompt (Interactive AI query coming soon)"
-            class="w-8 h-8 rounded-lg bg-secondary/60 text-muted-foreground flex items-center justify-center opacity-50 cursor-not-allowed shrink-0"
-          >
-            <Icon name="send" class="w-3.5 h-3.5" />
-          </button>
+        <div class="relative">
+          <span class="text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none flex items-center">
+            <Icon name="filter" class="w-3.5 h-3.5" />
+          </span>
+          <input
+            id="ov-right-filter"
+            type="search"
+            placeholder="Filter visible clusters..."
+            class="w-full h-9 bg-background border border-input rounded-lg pl-8 pr-3 text-[13px] text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-outline focus:ring-0"
+          />
         </div>
-        <p class="text-[11px] text-muted-foreground mt-1.5 px-1">
-          Client-side cluster filter active. Interactive AI query coming soon.
-        </p>
       </div>
     </aside>
   </div>
