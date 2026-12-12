@@ -1,7 +1,10 @@
 ---
 import DashboardLayout from '@/layouts/DashboardLayout.astro'
 import Card from '@/components/starwind/card/Card.astro'
-import Select from '@/components/starwind/select/Select.astro'
+import StarwindSelect from '@/components/starwind/select/StarwindSelect.astro'
+import SelectTrigger from '@/components/starwind/select/SelectTrigger.astro'
+import SelectValue from '@/components/starwind/select/SelectValue.astro'
+import SelectContent from '@/components/starwind/select/SelectContent.astro'
 ---
 
 <DashboardLayout title="Intelligence" activePath="/intelligence">
@@ -11,10 +14,12 @@ import Select from '@/components/starwind/select/Select.astro'
         <div id="intel-filter-pills" class="flex flex-wrap items-center gap-2"></div>
 
         <div class="flex items-center gap-2.5">
-          <Select id="intel-sort" aria-label="Sort clusters">
-            <option value="score">Highest Score</option>
-            <option value="recent">Most Recent</option>
-          </Select>
+          <StarwindSelect id="intel-sort" name="sort" defaultValue="score" class="min-w-[160px]">
+            <SelectTrigger size="sm" aria-label="Sort clusters">
+              <SelectValue placeholder="Highest Score" />
+            </SelectTrigger>
+            <SelectContent size="sm" />
+          </StarwindSelect>
         </div>
       </Card>
 
@@ -50,6 +55,7 @@ import Select from '@/components/starwind/select/Select.astro'
   import { iconSvg } from '@/lib/icons'
   import { renderFormattedSummary } from '@/lib/markdown'
   import { subscribeTelemetryStream } from '@/lib/sse'
+  import { initStarwindSelects, setSelectOptions } from '@/lib/starwind-select'
   import { badgeHtml, badgeRawHtml, tierBadgeTone } from '@/lib/ui'
   import { escapeHtml, formatRelativeTime, getSearchQuery, onGlobalSearch, tierLabel } from '@/lib/utils'
   import type { ClustersResponse } from '@/types/api'
@@ -290,10 +296,23 @@ import Select from '@/components/starwind/select/Select.astro'
     }
   }
 
-  el('intel-sort')?.addEventListener('change', (e) => {
-    sort = (e.target as HTMLSelectElement).value
+  el('intel-sort')?.addEventListener('starwind-select:change', (e) => {
+    sort = (e as CustomEvent<{ value: string }>).detail.value
     void load()
   })
+
+  initStarwindSelects()
+  const sortRoot = el('intel-sort')
+  if (sortRoot) {
+    setSelectOptions(
+      sortRoot,
+      [
+        { value: 'score', label: 'Highest Score' },
+        { value: 'recent', label: 'Most Recent' },
+      ],
+      sort,
+    )
+  }
 
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement

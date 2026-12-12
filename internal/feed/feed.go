@@ -524,17 +524,14 @@ func extractAtomImage(entry atomEntry) string {
 }
 
 func resolveCategory(feedCfg config.FeedConfig, itemCats []string) string {
-	if strings.TrimSpace(feedCfg.Category) != "" && !strings.EqualFold(strings.TrimSpace(feedCfg.Category), "General") {
-		return strings.TrimSpace(feedCfg.Category)
+	if cat := strings.TrimSpace(feedCfg.Category); cat != "" {
+		return cat
 	}
 	for _, c := range itemCats {
 		c = sanitizeHTMLText(c)
 		if c != "" {
 			return c
 		}
-	}
-	if strings.TrimSpace(feedCfg.Category) != "" {
-		return strings.TrimSpace(feedCfg.Category)
 	}
 	return "General"
 }

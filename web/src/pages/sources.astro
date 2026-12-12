@@ -5,7 +5,10 @@ import Card from '@/components/starwind/card/Card.astro'
 import Button from '@/components/starwind/button/Button.astro'
 import Badge from '@/components/starwind/badge/Badge.astro'
 import Input from '@/components/starwind/input/Input.astro'
-import Select from '@/components/starwind/select/Select.astro'
+import StarwindSelect from '@/components/starwind/select/StarwindSelect.astro'
+import SelectTrigger from '@/components/starwind/select/SelectTrigger.astro'
+import SelectValue from '@/components/starwind/select/SelectValue.astro'
+import SelectContent from '@/components/starwind/select/SelectContent.astro'
 import Dialog from '@/components/starwind/dialog/Dialog.astro'
 ---
 
@@ -110,12 +113,13 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
           <Input id="src-form-category" placeholder="Tech / Finance" />
         </div>
         <div>
-          <label for="src-form-tier" class="block text-[12px] text-muted-foreground mb-1.5">Authority Tier</label>
-          <Select id="src-form-tier" class="w-full">
-            <option value="1">Tier 1 (3.0x)</option>
-            <option value="2">Tier 2 (2.0x)</option>
-            <option value="3">Tier 3+ (1.0x)</option>
-          </Select>
+          <label class="block text-[12px] text-muted-foreground mb-1.5">Authority Tier</label>
+          <StarwindSelect id="src-form-tier" name="tier" defaultValue="2" class="w-full">
+            <SelectTrigger size="sm" aria-label="Authority Tier">
+              <SelectValue placeholder="Tier 2 (2.0x)" />
+            </SelectTrigger>
+            <SelectContent size="sm" />
+          </StarwindSelect>
         </div>
       </div>
       <div class="flex items-center justify-between pt-1">
@@ -153,6 +157,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
   } from '@/lib/api'
   import { iconSvg } from '@/lib/icons'
   import { subscribeTelemetryStream } from '@/lib/sse'
+  import { initStarwindSelects, setSelectOptions, setSelectValue } from '@/lib/starwind-select'
   import { badgeHtml, noticeHtml, switchHtml, tierBadgeTone } from '@/lib/ui'
   import { escapeHtml, formatRelativeTime, getSearchQuery, onGlobalSearch, tierLabel } from '@/lib/utils'
   import type { SourceRecord, SourcesResponse } from '@/types/api'
@@ -166,6 +171,20 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
   const el = (id: string) => document.getElementById(id)
   const editDialog = el('src-edit-dialog') as HTMLDialogElement | null
   const deleteDialog = el('src-delete-dialog') as HTMLDialogElement | null
+
+  initStarwindSelects()
+  const tierSelectRoot = el('src-form-tier')
+  if (tierSelectRoot) {
+    setSelectOptions(
+      tierSelectRoot,
+      [
+        { value: '1', label: 'Tier 1 (3.0x)' },
+        { value: '2', label: 'Tier 2 (2.0x)' },
+        { value: '3', label: 'Tier 3+ (1.0x)' },
+      ],
+      '2',
+    )
+  }
 
   function showNotice(kind: 'ok' | 'err', text: string) {
     const box = el('src-notice')
@@ -319,7 +338,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
     ;(el('src-form-name') as HTMLInputElement).value = ''
     ;(el('src-form-url') as HTMLInputElement).value = ''
     ;(el('src-form-category') as HTMLInputElement).value = 'General'
-    ;(el('src-form-tier') as HTMLSelectElement).value = '2'
+    if (tierSelectRoot) setSelectValue(tierSelectRoot, '2', false)
     ;(el('src-form-enabled') as HTMLInputElement).checked = true
     editDialog?.showModal()
   }
@@ -334,7 +353,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
     ;(el('src-form-name') as HTMLInputElement).value = src.name
     ;(el('src-form-url') as HTMLInputElement).value = src.url
     ;(el('src-form-category') as HTMLInputElement).value = src.category || 'General'
-    ;(el('src-form-tier') as HTMLSelectElement).value = String(src.tier || 2)
+    if (tierSelectRoot) setSelectValue(tierSelectRoot, String(src.tier || 2), false)
     ;(el('src-form-enabled') as HTMLInputElement).checked = src.enabled
     editDialog?.showModal()
   }
@@ -383,7 +402,7 @@ import Dialog from '@/components/starwind/dialog/Dialog.astro'
     const name = (el('src-form-name') as HTMLInputElement).value.trim()
     const url = (el('src-form-url') as HTMLInputElement).value.trim()
     const category = (el('src-form-category') as HTMLInputElement).value.trim() || 'General'
-    const tier = Number((el('src-form-tier') as HTMLSelectElement).value)
+    const tier = Number(tierSelectRoot?.dataset.value || '2')
     const enabled = (el('src-form-enabled') as HTMLInputElement).checked
 
     if (!name || !url) {

@@ -6,7 +6,7 @@ interface Props extends HTMLAttributes<'div'>, VariantProps<typeof selectContent
 
 const selectContentVariants = tv({
   base: [
-    'starwind-select-content absolute left-0 top-full mt-1.5 z-50 min-w-full w-max max-w-[260px]',
+    'starwind-select-content absolute left-0 top-full mt-1.5 z-50 min-w-full w-max max-w-[min(380px,90vw)]',
     'rounded-md border border-border bg-popover text-popover-foreground shadow-md',
     'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
   ],

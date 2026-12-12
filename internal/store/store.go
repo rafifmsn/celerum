@@ -557,6 +557,9 @@ func (s *Store) UpdateSource(src SourceRecord) (SourceRecord, error) {
 		enabledInt = 1
 	}
 
+	var oldURL string
+	_ = s.db.QueryRow(`SELECT url FROM sources WHERE id = ?;`, src.ID).Scan(&oldURL)
+
 	res, err := s.db.Exec(`
 		UPDATE sources SET name = ?, url = ?, category = ?, tier = ?, enabled = ? WHERE id = ?;
 	`, src.Name, src.URL, src.Category, src.Tier, enabledInt, src.ID)
@@ -567,11 +570,16 @@ func (s *Store) UpdateSource(src SourceRecord) (SourceRecord, error) {
 	if affected == 0 {
 		return SourceRecord{}, sql.ErrNoRows
 	}
+	if oldURL != "" {
+		_, _ = s.db.Exec(`
+			UPDATE articles SET feed_url = ?, feed_name = ?, feed_tier = ?, category = ? WHERE feed_url = ?;
+		`, src.URL, src.Name, src.Tier, src.Category, oldURL)
+	}
 	_ = s.bumpConfigRevision(s.db)
 	return src, nil
 }
 
-// DeleteSource removes a source and its cached ETag state.
+// DeleteSource removes a source, its cached ETag state, and its ingested articles.
 func (s *Store) DeleteSource(id int64) error {
 	var feedURL string
 	err := s.db.QueryRow(`SELECT url FROM sources WHERE id = ?;`, id).Scan(&feedURL)
@@ -582,6 +590,7 @@ func (s *Store) DeleteSource(id int64) error {
 		return fmt.Errorf("deleting source %d: %w", id, err)
 	}
 	_, _ = s.db.Exec(`DELETE FROM feed_state WHERE feed_url = ?;`, feedURL)
+	_, _ = s.db.Exec(`DELETE FROM articles WHERE feed_url = ?;`, feedURL)
 	_ = s.bumpConfigRevision(s.db)
 	return nil
 }

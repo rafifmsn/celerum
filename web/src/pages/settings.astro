@@ -4,7 +4,10 @@ import Icon from '@/components/Icon.astro'
 import Card from '@/components/starwind/card/Card.astro'
 import Button from '@/components/starwind/button/Button.astro'
 import Input from '@/components/starwind/input/Input.astro'
-import Select from '@/components/starwind/select/Select.astro'
+import StarwindSelect from '@/components/starwind/select/StarwindSelect.astro'
+import SelectTrigger from '@/components/starwind/select/SelectTrigger.astro'
+import SelectValue from '@/components/starwind/select/SelectValue.astro'
+import SelectContent from '@/components/starwind/select/SelectContent.astro'
 ---
 
 <DashboardLayout title="Settings" activePath="/settings">
@@ -40,15 +43,13 @@ import Select from '@/components/starwind/select/Select.astro'
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="set-llm-provider" class="block text-[12px] text-muted-foreground mb-1.5">Provider</label>
-            <Select id="set-llm-provider" class="w-full">
-              <option value="openai">OpenAI / Compatible</option>
-              <option value="anthropic">Anthropic</option>
-              <option value="groq">Groq</option>
-              <option value="openrouter">OpenRouter</option>
-              <option value="gemini">Google Gemini</option>
-              <option value="ollama">Ollama (Local)</option>
-            </Select>
+            <label class="block text-[12px] text-muted-foreground mb-1.5">Provider</label>
+            <StarwindSelect id="set-llm-provider" name="provider" defaultValue="openai" class="w-full">
+              <SelectTrigger size="sm" aria-label="LLM Provider">
+                <SelectValue placeholder="OpenAI / Compatible" />
+              </SelectTrigger>
+              <SelectContent size="sm" />
+            </StarwindSelect>
           </div>
 
           <div>
@@ -67,7 +68,12 @@ import Select from '@/components/starwind/select/Select.astro'
             <label for="set-llm-model-input" class="block text-[12px] text-muted-foreground mb-1.5">Model</label>
             <div class="flex items-center gap-2 min-w-0">
               <Input id="set-llm-model-input" class="flex-1 min-w-0" placeholder="gpt-4o-mini" />
-              <Select id="set-llm-model-select" class="hidden flex-1 min-w-0 w-full truncate" />
+              <StarwindSelect id="set-llm-model-select" name="model" defaultValue="" class="hidden flex-1 min-w-0 w-full">
+                <SelectTrigger size="sm" aria-label="Model">
+                  <SelectValue placeholder="Select model..." />
+                </SelectTrigger>
+                <SelectContent size="sm" />
+              </StarwindSelect>
               <Button id="set-discover-btn" variant="secondary" class="shrink-0">
                 <span id="set-discover-icon" class="inline-flex">
                   <Icon name="refresh" class="w-3.5 h-3.5" />
@@ -91,13 +97,13 @@ import Select from '@/components/starwind/select/Select.astro'
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="set-scraper" class="block text-[12px] text-muted-foreground mb-1.5">Scraper Mode</label>
-            <Select id="set-scraper" class="w-full">
-              <option value="none">RSS Description Only</option>
-              <option value="direct">Direct HTTP</option>
-              <option value="jina">Jina Reader</option>
-              <option value="firecrawl">Firecrawl</option>
-            </Select>
+            <label class="block text-[12px] text-muted-foreground mb-1.5">Scraper Mode</label>
+            <StarwindSelect id="set-scraper" name="scraper" defaultValue="none" class="w-full">
+              <SelectTrigger size="sm" aria-label="Scraper Mode">
+                <SelectValue placeholder="RSS Description Only" />
+              </SelectTrigger>
+              <SelectContent size="sm" />
+            </StarwindSelect>
           </div>
 
           <div id="set-jina-wrap" class="hidden">
@@ -200,6 +206,7 @@ import Select from '@/components/starwind/select/Select.astro'
 <script>
   import { ApiError, discoverModels, fetchSettings, runDoctor, saveSettings } from '@/lib/api'
   import { iconSvg } from '@/lib/icons'
+  import { initStarwindSelects, setSelectOptions, setSelectValue } from '@/lib/starwind-select'
   import { badgeHtml, noticeHtml, switchHtml } from '@/lib/ui'
   import { escapeHtml, formatRelativeTime } from '@/lib/utils'
   import type { DoctorReport, SettingsPayload } from '@/types/api'
@@ -214,10 +221,43 @@ import Select from '@/components/starwind/select/Select.astro'
   let runningDoctor = false
 
   const el = (id: string) => document.getElementById(id)
-  const val = (id: string) => (el(id) as HTMLInputElement | HTMLSelectElement | null)?.value ?? ''
+  const val = (id: string) => (el(id) as HTMLInputElement | null)?.value ?? ''
   const setVal = (id: string, value: string) => {
-    const node = el(id) as HTMLInputElement | HTMLSelectElement | null
+    const node = el(id) as HTMLInputElement | null
     if (node) node.value = value
+  }
+
+  initStarwindSelects()
+  const providerRoot = el('set-llm-provider')
+  const modelSelectRoot = el('set-llm-model-select')
+  const scraperRoot = el('set-scraper')
+
+  if (providerRoot) {
+    setSelectOptions(
+      providerRoot,
+      [
+        { value: 'openai', label: 'OpenAI / Compatible' },
+        { value: 'anthropic', label: 'Anthropic' },
+        { value: 'groq', label: 'Groq' },
+        { value: 'openrouter', label: 'OpenRouter' },
+        { value: 'gemini', label: 'Google Gemini' },
+        { value: 'ollama', label: 'Ollama (Local)' },
+      ],
+      'openai',
+    )
+  }
+
+  if (scraperRoot) {
+    setSelectOptions(
+      scraperRoot,
+      [
+        { value: 'none', label: 'RSS Description Only' },
+        { value: 'direct', label: 'Direct HTTP' },
+        { value: 'jina', label: 'Jina Reader' },
+        { value: 'firecrawl', label: 'Firecrawl' },
+      ],
+      'none',
+    )
   }
 
   function showError(msg: string | null) {
@@ -278,28 +318,26 @@ import Select from '@/components/starwind/select/Select.astro'
   function syncModelControl() {
     if (!draft) return
     const input = el('set-llm-model-input') as HTMLInputElement | null
-    const select = el('set-llm-model-select') as HTMLSelectElement | null
     const search = el('set-model-search') as HTMLInputElement | null
-    if (!input || !select || !search) return
+    if (!input || !modelSelectRoot || !search) return
 
     if (models.length > 0) {
       input.classList.add('hidden')
-      select.classList.remove('hidden')
+      modelSelectRoot.classList.remove('hidden')
       const q = modelSearch.trim().toLowerCase()
       const filtered = q ? models.filter((m) => m.toLowerCase().includes(q)) : models
-      const opts: string[] = []
+      const opts: Array<{ value: string; label: string }> = []
       if (draft.llm.model && !models.includes(draft.llm.model)) {
-        opts.push(`<option value="${escapeHtml(draft.llm.model)}">${escapeHtml(draft.llm.model)}</option>`)
+        opts.push({ value: draft.llm.model, label: draft.llm.model })
       }
       for (const m of filtered) {
-        opts.push(`<option value="${escapeHtml(m)}">${escapeHtml(m)}</option>`)
+        opts.push({ value: m, label: m })
       }
-      select.innerHTML = opts.join('')
-      select.value = draft.llm.model
+      setSelectOptions(modelSelectRoot, opts, draft.llm.model)
       search.classList.toggle('hidden', models.length <= 5)
     } else {
       input.classList.remove('hidden')
-      select.classList.add('hidden')
+      modelSelectRoot.classList.add('hidden')
       search.classList.add('hidden')
       input.value = draft.llm.model
     }
@@ -325,11 +363,11 @@ import Select from '@/components/starwind/select/Select.astro'
 
   function syncAllInputs() {
     if (!draft) return
-    setVal('set-llm-provider', draft.llm.provider)
+    if (providerRoot) setSelectValue(providerRoot, draft.llm.provider, false)
     setVal('set-llm-base-url', draft.llm.base_url)
     setVal('set-llm-api-key', draft.llm.api_key)
     setVal('set-llm-model-input', draft.llm.model)
-    setVal('set-scraper', draft.enrichment.scraper)
+    if (scraperRoot) setSelectValue(scraperRoot, draft.enrichment.scraper, false)
     setVal('set-jina-key', draft.enrichment.jina_api_key)
     setVal('set-firecrawl-key', draft.enrichment.firecrawl_api_key)
     setVal('set-poll', draft.engine.poll_interval)
@@ -464,17 +502,25 @@ import Select from '@/components/starwind/select/Select.astro'
     })
   }
 
-  bindField('set-llm-provider', 'change', (v) => {
-    draft!.llm.provider = v
+  providerRoot?.addEventListener('starwind-select:change', (e) => {
+    if (!draft) return
+    draft.llm.provider = (e as CustomEvent<{ value: string }>).detail.value
     syncSwitches()
+    syncDirtyBar()
   })
   bindField('set-llm-base-url', 'input', (v) => (draft!.llm.base_url = v))
   bindField('set-llm-api-key', 'input', (v) => (draft!.llm.api_key = v))
   bindField('set-llm-model-input', 'input', (v) => (draft!.llm.model = v))
-  bindField('set-llm-model-select', 'change', (v) => (draft!.llm.model = v))
-  bindField('set-scraper', 'change', (v) => {
-    draft!.enrichment.scraper = v
+  modelSelectRoot?.addEventListener('starwind-select:change', (e) => {
+    if (!draft) return
+    draft.llm.model = (e as CustomEvent<{ value: string }>).detail.value
+    syncDirtyBar()
+  })
+  scraperRoot?.addEventListener('starwind-select:change', (e) => {
+    if (!draft) return
+    draft.enrichment.scraper = (e as CustomEvent<{ value: string }>).detail.value
     syncScraperFields()
+    syncDirtyBar()
   })
   bindField('set-jina-key', 'input', (v) => (draft!.enrichment.jina_api_key = v))
   bindField('set-firecrawl-key', 'input', (v) => (draft!.enrichment.firecrawl_api_key = v))
