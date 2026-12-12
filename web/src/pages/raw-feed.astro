@@ -3,7 +3,10 @@ import DashboardLayout from '@/layouts/DashboardLayout.astro'
 import Icon from '@/components/Icon.astro'
 import Card from '@/components/starwind/card/Card.astro'
 import Button from '@/components/starwind/button/Button.astro'
-import Select from '@/components/starwind/select/Select.astro'
+import StarwindSelect from '@/components/starwind/select/StarwindSelect.astro'
+import SelectTrigger from '@/components/starwind/select/SelectTrigger.astro'
+import SelectValue from '@/components/starwind/select/SelectValue.astro'
+import SelectContent from '@/components/starwind/select/SelectContent.astro'
 ---
 
 <DashboardLayout title="Raw Feed" activePath="/raw-feed">
@@ -17,12 +20,19 @@ import Select from '@/components/starwind/select/Select.astro'
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
-        <Select id="raw-category" aria-label="Filter by category">
-          <option value="">All Categories</option>
-        </Select>
-        <Select id="raw-source" aria-label="Filter by source">
-          <option value="">All Sources</option>
-        </Select>
+        <StarwindSelect id="raw-category" name="category" defaultValue="" class="min-w-[160px]">
+          <SelectTrigger size="sm" aria-label="Filter by category">
+            <SelectValue placeholder="All Categories" />
+          </SelectTrigger>
+          <SelectContent size="sm" />
+        </StarwindSelect>
+
+        <StarwindSelect id="raw-source" name="source" defaultValue="" class="min-w-[160px]">
+          <SelectTrigger size="sm" aria-label="Filter by source">
+            <SelectValue placeholder="All Sources" />
+          </SelectTrigger>
+          <SelectContent size="sm" />
+        </StarwindSelect>
       </div>
     </Card>
 
@@ -52,6 +62,7 @@ import Select from '@/components/starwind/select/Select.astro'
   import { fetchArticles } from '@/lib/api'
   import { iconSvg } from '@/lib/icons'
   import { subscribeTelemetryStream } from '@/lib/sse'
+  import { initStarwindSelects, setSelectOptions } from '@/lib/starwind-select'
   import { badgeHtml, tierBadgeTone } from '@/lib/ui'
   import { escapeHtml, formatRelativeTime, getSearchQuery, onGlobalSearch, tierLabel } from '@/lib/utils'
   import type { ArticlesResponse } from '@/types/api'
@@ -66,17 +77,16 @@ import Select from '@/components/starwind/select/Select.astro'
 
   const el = (id: string) => document.getElementById(id)
 
+  initStarwindSelects()
+
   function syncSelect(id: string, placeholder: string, options: string[], current: string) {
-    const select = el(id) as HTMLSelectElement | null
-    if (!select) return
-    const optsHtml = [
-      `<option value="">${escapeHtml(placeholder)}</option>`,
-      ...options.map((item) => `<option value="${escapeHtml(item)}">${escapeHtml(item)}</option>`),
-    ].join('')
-    if (select.innerHTML !== optsHtml) {
-      select.innerHTML = optsHtml
-    }
-    select.value = current
+    const root = el(id)
+    if (!root) return
+    setSelectOptions(
+      root,
+      [{ value: '', label: placeholder }, ...options.map((item) => ({ value: item, label: item }))],
+      current,
+    )
   }
 
   function render() {
@@ -159,14 +169,14 @@ import Select from '@/components/starwind/select/Select.astro'
     }
   }
 
-  el('raw-category')?.addEventListener('change', (e) => {
-    category = (e.target as HTMLSelectElement).value
+  el('raw-category')?.addEventListener('starwind-select:change', (e) => {
+    category = (e as CustomEvent<{ value: string }>).detail.value
     page = 1
     void load()
   })
 
-  el('raw-source')?.addEventListener('change', (e) => {
-    source = (e.target as HTMLSelectElement).value
+  el('raw-source')?.addEventListener('starwind-select:change', (e) => {
+    source = (e as CustomEvent<{ value: string }>).detail.value
     page = 1
     void load()
   })
@@ -192,6 +202,7 @@ import Select from '@/components/starwind/select/Select.astro'
     void load()
   })
 
+  render()
   void load()
   subscribeTelemetryStream(() => void load())
 </script>

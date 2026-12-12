@@ -248,3 +248,18 @@ func TestUTLSTLSServerRoundTrip(t *testing.T) {
 		t.Fatalf("unexpected articles from uTLS fetch: %+v", res.Articles)
 	}
 }
+
+func TestParseDateClampsFutureTimestamps(t *testing.T) {
+	now := time.Now().UTC()
+	future := now.Add(48 * time.Hour).Format(time.RFC3339)
+	got := parseDate(future)
+	if got.After(now.Add(5 * time.Second)) {
+		t.Fatalf("expected future timestamp to be clamped to now, got %v (now=%v)", got, now)
+	}
+
+	past := now.Add(-2 * time.Hour).Truncate(time.Second)
+	gotPast := parseDate(past.Format(time.RFC3339))
+	if !gotPast.Equal(past) {
+		t.Fatalf("expected past timestamp %v to be preserved, got %v", past, gotPast)
+	}
+}

@@ -1,0 +1,39 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { tv, type VariantProps } from 'tailwind-variants'
+
+interface Props extends HTMLAttributes<'div'>, VariantProps<typeof selectContentVariants> {}
+
+const selectContentVariants = tv({
+  base: [
+    'starwind-select-content absolute left-0 top-full mt-1.5 z-50 min-w-full w-max max-w-[260px]',
+    'rounded-md border border-border bg-popover text-popover-foreground shadow-md',
+    'data-[state=open]:animate-in data-[state=open]:fade-in-0 data-[state=open]:zoom-in-95',
+  ],
+  variants: {
+    size: {
+      sm: 'p-1',
+      md: 'p-1.5',
+      lg: 'p-2',
+    },
+  },
+  defaultVariants: {
+    size: 'sm',
+  },
+})
+
+const { size, class: className, ...rest } = Astro.props
+---
+
+<div
+  role="listbox"
+  hidden
+  data-slot="select-content"
+  data-state="closed"
+  class={selectContentVariants({ size, class: className })}
+  {...rest}
+>
+  <div data-slot="select-list" class="max-h-72 overflow-y-auto space-y-0.5">
+    <slot />
+  </div>
+</div>

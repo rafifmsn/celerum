@@ -1,0 +1,41 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { tv, type VariantProps } from 'tailwind-variants'
+import Icon from '@/components/Icon.astro'
+
+interface Props extends HTMLAttributes<'button'>, VariantProps<typeof selectTriggerVariants> {}
+
+const selectTriggerVariants = tv({
+  base: [
+    'starwind-select-trigger flex w-full items-center justify-between gap-2 rounded-md border border-input',
+    'bg-background dark:bg-input/30 text-foreground shadow-xs transition-colors',
+    'hover:bg-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-outline',
+    'disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer whitespace-nowrap',
+  ],
+  variants: {
+    size: {
+      sm: 'h-9 px-3 text-sm',
+      md: 'h-10 px-3.5 text-sm',
+      lg: 'h-11 px-4 text-base',
+    },
+  },
+  defaultVariants: {
+    size: 'sm',
+  },
+})
+
+const { size, class: className, ...rest } = Astro.props
+---
+
+<button
+  type="button"
+  role="combobox"
+  aria-haspopup="listbox"
+  aria-expanded="false"
+  data-slot="select-trigger"
+  class={selectTriggerVariants({ size, class: className })}
+  {...rest}
+>
+  <slot />
+  <Icon name="arrow-down" class="w-4 h-4 opacity-50 shrink-0" />
+</button>

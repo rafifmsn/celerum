@@ -710,7 +710,10 @@ var dateFormats = []string{
 	"2006-01-02",
 }
 
+const maxFutureClockSkew = 5 * time.Minute
+
 func parseDate(dates ...string) time.Time {
+	now := time.Now().UTC()
 	for _, d := range dates {
 		d = strings.TrimSpace(d)
 		if d == "" {
@@ -718,9 +721,12 @@ func parseDate(dates ...string) time.Time {
 		}
 		for _, layout := range dateFormats {
 			if t, err := time.Parse(layout, d); err == nil {
+				if t.After(now.Add(maxFutureClockSkew)) {
+					return now
+				}
 				return t
 			}
 		}
 	}
-	return time.Now()
+	return now
 }

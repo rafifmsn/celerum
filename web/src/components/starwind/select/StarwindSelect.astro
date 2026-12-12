@@ -1,0 +1,26 @@
+---
+import type { HTMLAttributes } from 'astro/types'
+import { tv } from 'tailwind-variants'
+
+interface Props extends HTMLAttributes<'div'> {
+  name?: string
+  defaultValue?: string
+}
+
+const selectRootVariants = tv({
+  base: 'starwind-select relative inline-block',
+})
+
+const { name, defaultValue = '', class: className, ...rest } = Astro.props
+---
+
+<div
+  data-slot="select"
+  data-state="closed"
+  data-value={defaultValue}
+  class={selectRootVariants({ class: className })}
+  {...rest}
+>
+  <input type="hidden" data-slot="select-input" name={name} value={defaultValue} />
+  <slot />
+</div>
