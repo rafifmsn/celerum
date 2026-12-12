@@ -81,9 +81,9 @@
   --card-foreground: var(--color-mist-950);
   --popover: var(--color-white);
   --popover-foreground: var(--color-mist-950);
-  --primary: var(--color-blue-700);
-  --primary-foreground: var(--color-mist-50);
-  --primary-accent: var(--color-blue-700);
+  --primary: var(--color-mist-950);
+  --primary-foreground: var(--color-white);
+  --primary-accent: var(--color-mist-900);
   --secondary: var(--color-mist-200);
   --secondary-foreground: var(--color-mist-950);
   --secondary-accent: var(--color-mist-950);
@@ -107,8 +107,8 @@
   /* sidebar variables */
   --sidebar-background: var(--color-mist-50);
   --sidebar-foreground: var(--color-mist-950);
-  --sidebar-primary: var(--color-blue-700);
-  --sidebar-primary-foreground: var(--color-mist-50);
+  --sidebar-primary: var(--color-mist-950);
+  --sidebar-primary-foreground: var(--color-white);
   --sidebar-accent: var(--color-mist-100);
   --sidebar-accent-foreground: var(--color-mist-900);
   --sidebar-border: var(--color-mist-200);
@@ -122,9 +122,9 @@
   --card-foreground: oklch(0.96 0 0);
   --popover: oklch(0.195 0 0);
   --popover-foreground: oklch(0.96 0 0);
-  --primary: var(--color-blue-600);
-  --primary-foreground: oklch(0.98 0 0);
-  --primary-accent: var(--color-blue-400);
+  --primary: oklch(0.96 0 0);
+  --primary-foreground: oklch(0.125 0 0);
+  --primary-accent: oklch(0.96 0 0);
   --secondary: oklch(0.22 0 0);
   --secondary-foreground: oklch(0.96 0 0);
   --secondary-accent: oklch(0.96 0 0);
@@ -147,8 +147,8 @@
   /* sidebars variables */
   --sidebar-background: oklch(0.155 0 0);
   --sidebar-foreground: oklch(0.96 0 0);
-  --sidebar-primary: var(--color-blue-600);
-  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-primary: oklch(0.96 0 0);
+  --sidebar-primary-foreground: oklch(0.125 0 0);
   --sidebar-accent: oklch(0.22 0 0);
   --sidebar-accent-foreground: oklch(0.96 0 0);
   --sidebar-border: oklch(1 0 0 / 8%);

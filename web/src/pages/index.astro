@@ -145,7 +145,7 @@ const tierPills = [
         <Card class="p-5 flex flex-col gap-4">
           <div class="flex items-center justify-between gap-3">
             <h2 class="text-[14px] font-semibold text-foreground">Pipeline Efficiency Matrix</h2>
-            <Badge id="ov-llm-pct" variant="info">0% LLM</Badge>
+            <Badge id="ov-llm-pct" variant="default">0% LLM</Badge>
           </div>
 
           <div id="ov-chart-efficiency"></div>
@@ -508,7 +508,7 @@ const tierPills = [
     const barDedup = el('ov-bar-dedup')
     if (barDedup) barDedup.innerHTML = renderBarcodeStrip(data?.dedup_efficiency_pct ?? 0, 'primary')
     const barPruned = el('ov-bar-pruned')
-    if (barPruned) barPruned.innerHTML = renderBarcodeStrip(data?.pruned_pair_ratio ?? 0, 'info')
+    if (barPruned) barPruned.innerHTML = renderBarcodeStrip(data?.pruned_pair_ratio ?? 0, 'muted')
     const gauge = el('ov-gauge-304')
     if (gauge) {
       gauge.innerHTML = renderSemiCircularGauge(
@@ -524,7 +524,7 @@ const tierPills = [
         100,
         ((data?.active_clusters_count ?? 0) / Math.max(1, data?.window_raw_articles ?? 1)) * 100,
       )
-      barRaw.innerHTML = renderBarcodeStrip(pct, 'info')
+      barRaw.innerHTML = renderBarcodeStrip(pct, 'muted')
     }
     const effChart = el('ov-chart-efficiency')
     if (effChart) {

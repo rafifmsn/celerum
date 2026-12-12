@@ -23,9 +23,9 @@ export function renderSemiCircularGauge(value: number, label: string): string {
       <svg viewBox="0 0 200 112" class="w-full h-auto overflow-visible">
         <defs>
           <linearGradient id="${gradId}" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="var(--primary)" />
-            <stop offset="60%" stop-color="var(--primary-accent)" />
-            <stop offset="100%" stop-color="var(--info)" />
+            <stop offset="0%" stop-color="var(--muted)" />
+            <stop offset="55%" stop-color="var(--muted-foreground)" />
+            <stop offset="100%" stop-color="var(--primary)" />
           </linearGradient>
         </defs>
         <path
@@ -40,7 +40,7 @@ export function renderSemiCircularGauge(value: number, label: string): string {
             ? `<path d="${arcPath}" fill="none" stroke="url(#${gradId})" stroke-width="12" stroke-linecap="round" />`
             : ''
         }
-        <circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="7" fill="var(--primary-foreground)" stroke="var(--primary)" stroke-width="2.5" />
+        <circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="7" fill="var(--primary)" stroke="var(--background)" stroke-width="2.5" />
       </svg>
       <div class="-mt-11 text-center">
         <div class="text-[28px] font-semibold tracking-tight text-foreground tabular-nums leading-none">
@@ -148,7 +148,7 @@ export function renderWaveCombChart(series: HourlyPoint[], rightBaselineLabel = 
       <svg viewBox="0 0 ${width} ${height}" class="w-full h-[108px] overflow-visible">
         <defs>
           <pattern id="${uid}" width="5" height="80" patternUnits="userSpaceOnUse">
-            <line x1="1" y1="0" x2="1" y2="80" stroke="var(--primary-accent)" stroke-opacity="0.45" stroke-width="1" />
+            <line x1="1" y1="0" x2="1" y2="80" stroke="var(--muted-foreground)" stroke-opacity="0.45" stroke-width="1" />
           </pattern>
         </defs>
         <line x1="0" y1="${baselineY}" x2="${width}" y2="${baselineY}" stroke="var(--border)" stroke-width="1" />
@@ -156,7 +156,7 @@ export function renderWaveCombChart(series: HourlyPoint[], rightBaselineLabel = 
         <path d="${curvePath}" fill="none" stroke="var(--primary-accent)" stroke-width="1.75" />
         <rect x="${cursorX + 4}" y="${baselineY - 8}" width="${width - cursorX - 4}" height="8" fill="url(#${uid})" opacity="0.55" />
         <line x1="${cursorX}" y1="4" x2="${cursorX}" y2="${baselineY}" stroke="var(--primary)" stroke-width="1.5" />
-        <circle cx="${last.x.toFixed(2)}" cy="${last.y.toFixed(2)}" r="3.5" fill="var(--primary-foreground)" stroke="var(--primary)" stroke-width="1.5" />
+        <circle cx="${last.x.toFixed(2)}" cy="${last.y.toFixed(2)}" r="3.5" fill="var(--primary)" stroke="var(--background)" stroke-width="1.5" />
         ${labels}
         <text x="${width - 4}" y="${height - 2}" text-anchor="end" fill="var(--muted-foreground)" font-size="10" class="tabular-nums">
           ${escapeHtml(rightBaselineLabel)}
