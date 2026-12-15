@@ -2,6 +2,8 @@
 
 ## CLI Commands
 
+Run these as `./celerum <command>` if you built the binary into the current directory, or move it onto your `PATH` (for example `/usr/local/bin/celerum`) to invoke `celerum` directly.
+
 | Command | Description |
 | :--- | :--- |
 | `celerum init` | Generates a starter `celerum.yaml` in the current directory. |
