@@ -40,6 +40,8 @@ type OverviewMetrics struct {
 	WindowDuration        string            `json:"window_duration"`
 	WindowRawArticles     int               `json:"window_raw_articles"`
 	WindowClusters        int               `json:"window_clusters"`
+	PrunedPairs           int               `json:"pruned_pairs"`
+	TotalPossiblePairs    int               `json:"total_possible_pairs"`
 	PrunedPairRatio       float64           `json:"pruned_pair_ratio"`
 	Conditional304Ratio   float64           `json:"conditional_304_ratio"`
 	ShingledCount         int               `json:"shingled_count"`
@@ -228,10 +230,14 @@ func (e *Engine) GetOverviewTelemetry(tierFilter string) OverviewMetrics {
 
 	// Pruning efficiency from last clustering pass (or calculate if zero)
 	if stats.TotalPossiblePairs > 0 {
+		out.PrunedPairs = stats.PrunedPairs
+		out.TotalPossiblePairs = stats.TotalPossiblePairs
 		out.PrunedPairRatio = stats.PrunedRatio
 		out.IndexPrunedPct = round1(stats.PrunedRatio * 100.0)
 	} else if len(shingledArticles) > 1 {
 		_, computedStats := cluster.ClusterArticlesWithStats(shingledArticles, e.cfg.Engine.SimilarityThreshold)
+		out.PrunedPairs = computedStats.PrunedPairs
+		out.TotalPossiblePairs = computedStats.TotalPossiblePairs
 		out.PrunedPairRatio = computedStats.PrunedRatio
 		out.IndexPrunedPct = round1(computedStats.PrunedRatio * 100.0)
 	}

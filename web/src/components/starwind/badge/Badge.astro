@@ -9,8 +9,11 @@ export const badgeVariants = tv({
   variants: {
     variant: {
       default: 'bg-secondary text-secondary-foreground border-border',
-      primary: 'bg-foreground text-background border-foreground font-semibold',
+      primary: 'bg-primary text-primary-foreground border-primary font-semibold',
       muted: 'bg-muted text-muted-foreground border-border',
+      tier1: 'bg-accent text-foreground border-outline/50 font-semibold',
+      tier2: 'bg-secondary text-secondary-foreground border-border',
+      tier3: 'bg-muted/60 text-muted-foreground border-border',
       info: 'bg-info/15 text-info border-info/30',
       success: 'bg-success/15 text-success border-success/30',
       warning: 'bg-warning/15 text-warning border-warning/35 font-semibold',

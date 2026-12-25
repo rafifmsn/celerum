@@ -20,7 +20,7 @@ import Button from '@/components/starwind/button/Button.astro'
           <button
             type="button"
             data-tab="pending"
-            class="px-3.5 py-1.5 rounded-md text-[12px] font-semibold transition-colors cursor-pointer bg-foreground text-background"
+            class="px-3.5 py-1.5 rounded-md text-[12px] font-semibold transition-colors cursor-pointer bg-primary text-primary-foreground"
           >
             Pending &amp; Retrying <span id="disp-pending-count" class="hidden sm:inline tabular-nums">(0)</span>
           </button>
@@ -33,7 +33,7 @@ import Button from '@/components/starwind/button/Button.astro'
           </button>
         </div>
 
-        <Button id="disp-flush-btn" variant="default">
+        <Button id="disp-flush-btn" variant="primary">
           <Icon name="send" class="w-3.5 h-3.5" />
           Flush Buffer Now
         </Button>
@@ -91,7 +91,7 @@ import Button from '@/components/starwind/button/Button.astro'
       const active = btn.dataset.tab === tab
       btn.className = `px-3.5 py-1.5 rounded-md text-[12px] transition-colors cursor-pointer ${
         active
-          ? 'bg-foreground text-background font-semibold'
+          ? 'bg-primary text-primary-foreground font-semibold'
           : 'text-muted-foreground hover:text-foreground font-medium'
       }`
     })
@@ -246,9 +246,10 @@ import Button from '@/components/starwind/button/Button.astro'
           </table>
         `
 
-    content.innerHTML = `
-      <div class="flex flex-col gap-4">
-        <div class="bg-card border border-border rounded-2xl overflow-x-auto">${tableHtml}</div>
+    const paginationHtml =
+      total === 0
+        ? ''
+        : `
         <div class="bg-card border border-border rounded-2xl px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-muted-foreground">
           <span class="tabular-nums">Showing ${startIdx}-${endIdx} of ${total} dispatched</span>
           <div class="flex items-center gap-2">
@@ -260,7 +261,12 @@ import Button from '@/components/starwind/button/Button.astro'
               Next ${iconSvg('arrow-right', 'w-3.5 h-3.5')}
             </button>
           </div>
-        </div>
+        </div>`
+
+    content.innerHTML = `
+      <div class="flex flex-col gap-4">
+        <div class="bg-card border border-border rounded-2xl overflow-x-auto">${tableHtml}</div>
+        ${paginationHtml}
       </div>
     `
   }

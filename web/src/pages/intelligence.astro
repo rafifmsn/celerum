@@ -90,7 +90,7 @@ import SelectContent from '@/components/starwind/select/SelectContent.astro'
             data-filter="${opt.id}"
             class="px-3.5 py-1.5 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
               active
-                ? 'bg-foreground text-background font-semibold'
+                ? 'bg-primary text-primary-foreground font-semibold'
                 : 'bg-background border border-border text-muted-foreground hover:text-foreground'
             }"
           >
@@ -215,21 +215,21 @@ import SelectContent from '@/components/starwind/select/SelectContent.astro'
         <div>
           <div class="flex justify-between text-[12px] text-foreground mb-1 tabular-nums">
             <span>Breaking Dispatched</span>
-            <span>${data?.breaking_count ?? 0}</span>
+            <span>${data?.breaking_count ?? 0} (${Math.round(breakingPct)}%)</span>
           </div>
           ${renderBarcodeStrip(breakingPct, 'warning')}
         </div>
         <div>
           <div class="flex justify-between text-[12px] text-foreground/80 mb-1 tabular-nums">
             <span>Heartbeat Queue</span>
-            <span>${data?.heartbeat_count ?? 0}</span>
+            <span>${data?.heartbeat_count ?? 0} (${Math.round(heartbeatPct)}%)</span>
           </div>
           ${renderBarcodeStrip(heartbeatPct, 'primary')}
         </div>
         <div>
           <div class="flex justify-between text-[12px] text-muted-foreground mb-1 tabular-nums">
             <span>Below Threshold</span>
-            <span>${data?.below_threshold_count ?? 0}</span>
+            <span>${data?.below_threshold_count ?? 0} (${Math.round(belowPct)}%)</span>
           </div>
           ${renderBarcodeStrip(belowPct, 'muted')}
         </div>
@@ -274,7 +274,7 @@ import SelectContent from '@/components/starwind/select/SelectContent.astro'
               data-tier-filter="${item.id}"
               class="px-3 py-2.5 rounded-xl border text-left transition-colors cursor-pointer ${
                 active
-                  ? 'bg-foreground text-background border-foreground'
+                  ? 'bg-primary text-primary-foreground border-primary'
                   : 'bg-background border-border text-muted-foreground hover:text-foreground'
               }"
             >

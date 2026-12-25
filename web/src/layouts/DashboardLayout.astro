@@ -35,7 +35,7 @@ const isSettings = activePath === '/settings'
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title} &middot; Celerum</title>
   </head>
-  <body class="min-h-screen w-full bg-background text-foreground font-sans antialiased selection:bg-foreground/20">
+  <body class="min-h-screen w-full bg-background text-foreground font-sans antialiased">
     <div class="min-h-screen w-full flex flex-col">
       <div class="w-full max-w-[1680px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 flex flex-col gap-5">
         <header class="w-full bg-card border border-border rounded-2xl px-4 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-3">
@@ -66,7 +66,7 @@ const isSettings = activePath === '/settings'
                         'transition-colors flex items-center justify-center',
                         'w-9 h-9 rounded-lg md:w-auto md:h-8 md:px-3.5 md:rounded-lg md:gap-1.5 text-[13px] font-medium',
                         isActive
-                          ? 'bg-foreground text-background font-semibold'
+                          ? 'bg-primary text-primary-foreground font-semibold'
                           : 'bg-secondary/60 md:bg-transparent text-muted-foreground hover:text-accent-foreground hover:bg-accent/60',
                       ]}
                     >
@@ -100,7 +100,7 @@ const isSettings = activePath === '/settings'
               class:list={[
                 'w-9 h-9 rounded-lg border flex items-center justify-center transition-colors shrink-0',
                 isDispatch
-                  ? 'bg-foreground text-background border-foreground'
+                  ? 'bg-primary text-primary-foreground border-primary'
                   : 'bg-background border-border text-muted-foreground hover:text-accent-foreground hover:bg-accent/60',
               ]}
             >
@@ -115,7 +115,7 @@ const isSettings = activePath === '/settings'
               class:list={[
                 'w-9 h-9 rounded-lg border flex items-center justify-center transition-colors shrink-0',
                 isSettings
-                  ? 'bg-foreground text-background border-foreground'
+                  ? 'bg-primary text-primary-foreground border-primary'
                   : 'bg-background border-border text-muted-foreground hover:text-accent-foreground hover:bg-accent/60',
               ]}
             >
