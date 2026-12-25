@@ -341,6 +341,92 @@ func TestHydrateClampsExcessiveNextPollAt(t *testing.T) {
 	}
 }
 
+func TestComputeAdaptiveDelayCapsServerHint(t *testing.T) {
+	base := 5 * time.Minute
+	maxJittered := maxAdaptiveBackoff + maxAdaptiveBackoff/10
+	hugeHint := 30 * 24 * time.Hour
+
+	// A multi-week server hint must not override the new-articles poll interval.
+	dNew, cNew := computeAdaptiveDelay(base, 2, hugeHint, true)
+	if cNew != 0 || dNew > maxJittered {
+		t.Fatalf("expected capped delay on new articles, got %v (count=%d)", dNew, cNew)
+	}
+
+	// A multi-week server hint must not bypass the 30m adaptive backoff cap.
+	d304, c304 := computeAdaptiveDelay(base, 0, hugeHint, false)
+	if c304 != 1 || d304 > maxJittered {
+		t.Fatalf("expected capped delay on 304 backoff, got %v (count=%d)", d304, c304)
+	}
+
+	// A modest server hint still wins over the computed backoff.
+	dHint, _ := computeAdaptiveDelay(base, 0, 10*time.Minute, false)
+	if dHint < 9*time.Minute || dHint > 11*time.Minute {
+		t.Fatalf("expected 10m hint to be honored, got %v", dHint)
+	}
+}
+
+func TestHydrateFromStoreClampsStaleNextPollAt(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "hydrate_clamp.db")
+	st, err := store.New(dbPath)
+	if err != nil {
+		t.Fatalf("store.New failed: %v", err)
+	}
+	defer st.Close()
+
+	staleURL := "https://example.com/stale.xml"
+	freshURL := "https://example.com/fresh.xml"
+	for _, u := range []string{staleURL, freshURL} {
+		if _, err := st.CreateSource(store.SourceRecord{
+			Name:     u,
+			URL:      u,
+			Category: "Tech",
+			Tier:     1,
+			Enabled:  true,
+		}); err != nil {
+			t.Fatalf("CreateSource(%s): %v", u, err)
+		}
+	}
+
+	now := time.Now()
+	// Persist a multi-week schedule like the ones produced before hint capping.
+	if err := st.UpdateSourcePollTelemetry(staleURL, "", "", now, 304, 10, now.Add(30*24*time.Hour), 3, ""); err != nil {
+		t.Fatalf("UpdateSourcePollTelemetry stale: %v", err)
+	}
+	freshNext := now.Add(10 * time.Minute)
+	if err := st.UpdateSourcePollTelemetry(freshURL, "", "", now, 304, 10, freshNext, 1, ""); err != nil {
+		t.Fatalf("UpdateSourcePollTelemetry fresh: %v", err)
+	}
+
+	cfg := &config.Config{
+		Engine: config.EngineConfig{
+			PollInterval:   "5m",
+			WindowDuration: "3h",
+			FlushInterval:  "1h",
+			TopK:           3,
+		},
+	}
+	eng := New(cfg, st)
+
+	eng.mu.Lock()
+	staleSched := eng.schedules[staleURL]
+	freshSched := eng.schedules[freshURL]
+	eng.mu.Unlock()
+
+	if staleSched == nil || freshSched == nil {
+		t.Fatalf("expected hydrated schedules for both sources")
+	}
+	if staleSched.nextPollAt.After(time.Now().Add(time.Second)) {
+		t.Fatalf("expected stale schedule to be clamped to due immediately, got %v", staleSched.nextPollAt)
+	}
+	if staleSched.consecutive304 != 3 {
+		t.Fatalf("expected consecutive304 to be preserved, got %d", staleSched.consecutive304)
+	}
+	diff := freshSched.nextPollAt.Sub(freshNext)
+	if diff < -time.Second || diff > time.Second {
+		t.Fatalf("expected fresh schedule to be preserved, got %v want ~%v", freshSched.nextPollAt, freshNext)
+	}
+}
+
 func TestEngineSyncConfigRevision(t *testing.T) {
 	dbPath := filepath.Join(t.TempDir(), "sync_rev.db")
 	stDaemon, err := store.New(dbPath)
@@ -404,5 +490,3 @@ func TestEngineSyncConfigRevision(t *testing.T) {
 		t.Fatalf("expected subsequent SyncConfigRevision to be a no-op")
 	}
 }
-
-
