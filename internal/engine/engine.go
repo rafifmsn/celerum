@@ -106,9 +106,15 @@ func (e *Engine) hydrateFromStore() {
 		}
 	}
 	if sources, err := e.store.ListSources(""); err == nil {
+		now := time.Now()
+		maxAllowed := now.Add(maxAdaptiveBackoff)
 		for _, s := range sources {
+			nextPoll := s.NextPollAt
+			if nextPoll.After(maxAllowed) {
+				nextPoll = now
+			}
 			e.schedules[s.URL] = &feedSchedule{
-				nextPollAt:     s.NextPollAt,
+				nextPollAt:     nextPoll,
 				consecutive304: s.Consecutive304,
 			}
 		}
@@ -253,6 +259,9 @@ func jitterInterval(base time.Duration) time.Duration {
 func computeAdaptiveDelay(base time.Duration, consecutive304 int, hint time.Duration, hasNewArticles bool) (time.Duration, int) {
 	if base <= 0 {
 		base = 5 * time.Minute
+	}
+	if hint > maxAdaptiveBackoff {
+		hint = maxAdaptiveBackoff
 	}
 	if hasNewArticles {
 		delay := jitterInterval(base)

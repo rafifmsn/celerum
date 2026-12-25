@@ -298,6 +298,47 @@ func TestComputeAdaptiveDelay(t *testing.T) {
 	if cReset != 0 || dReset < 4*time.Minute || dReset > 6*time.Minute {
 		t.Fatalf("expected reset to ~5m when new articles arrive, got %v (count=%d)", dReset, cReset)
 	}
+
+	dHintCapped, _ := computeAdaptiveDelay(base, 0, 30*24*time.Hour, true)
+	if dHintCapped > maxAdaptiveBackoff {
+		t.Fatalf("expected excessive cache hint capped at %v, got %v", maxAdaptiveBackoff, dHintCapped)
+	}
+}
+
+func TestHydrateClampsExcessiveNextPollAt(t *testing.T) {
+	dbPath := filepath.Join(t.TempDir(), "hydrate_clamp.db")
+	st, err := store.New(dbPath)
+	if err != nil {
+		t.Fatalf("store.New: %v", err)
+	}
+	defer st.Close()
+
+	feedURL := "https://example.com/slow.xml"
+	cfg, err := st.BootstrapConfig(&config.Config{
+		Version: "1",
+		Engine:  config.EngineConfig{PollInterval: "5m", WindowDuration: "3h", FlushInterval: "1h", TopK: 5},
+		Feeds:   []config.FeedConfig{{Name: "Slow", URL: feedURL, Tier: 1}},
+	})
+	if err != nil {
+		t.Fatalf("BootstrapConfig: %v", err)
+	}
+
+	now := time.Now()
+	farFuture := now.Add(30 * 24 * time.Hour)
+	if err := st.UpdateSourcePollTelemetry(feedURL, "", "", now, 200, 100, farFuture, 0, ""); err != nil {
+		t.Fatalf("UpdateSourcePollTelemetry: %v", err)
+	}
+
+	eng := New(cfg, st)
+	eng.mu.Lock()
+	sched := eng.schedules[feedURL]
+	eng.mu.Unlock()
+	if sched == nil {
+		t.Fatalf("expected hydrated schedule for %s", feedURL)
+	}
+	if sched.nextPollAt.After(time.Now().Add(time.Minute)) {
+		t.Fatalf("expected far-future nextPollAt to be clamped to due immediately, got %v", sched.nextPollAt)
+	}
 }
 
 func TestEngineSyncConfigRevision(t *testing.T) {

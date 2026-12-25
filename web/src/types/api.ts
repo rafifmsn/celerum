@@ -34,6 +34,8 @@ export interface OverviewMetrics {
   breaking_threshold: number
   window_raw_articles: number
   window_clusters: number
+  pruned_pairs: number
+  total_possible_pairs: number
   pruned_pair_ratio: number
   conditional_304_ratio: number
   shingled_count: number

@@ -40,7 +40,10 @@ import SelectContent from '@/components/starwind/select/SelectContent.astro'
       <Card class="p-8 text-center text-[13px] text-muted-foreground">Loading articles...</Card>
     </div>
 
-    <Card class="px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-muted-foreground">
+    <Card
+      id="raw-pagination"
+      class="hidden px-5 py-3.5 flex-wrap items-center justify-between gap-3 text-[12px] text-muted-foreground"
+    >
       <span id="raw-range" class="tabular-nums">Showing 0-0 of 0 articles</span>
 
       <div class="flex items-center gap-2">
@@ -150,6 +153,11 @@ import SelectContent from '@/components/starwind/select/SelectContent.astro'
     const startIdx = totalCount === 0 ? 0 : (page - 1) * limit + 1
     const endIdx = Math.min(totalCount, page * limit)
 
+    const paginationEl = el('raw-pagination')
+    if (paginationEl) {
+      paginationEl.classList.toggle('hidden', totalCount === 0)
+      paginationEl.classList.toggle('flex', totalCount > 0)
+    }
     const rangeEl = el('raw-range')
     if (rangeEl) rangeEl.textContent = `Showing ${startIdx}-${endIdx} of ${totalCount} articles`
     const pageEl = el('raw-page-label')
